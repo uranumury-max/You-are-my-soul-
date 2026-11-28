@@ -4,7 +4,7 @@ The Android app uses a cloud-first, offline-capable private world for exactly tw
 
 ## Current implementation state
 
-- Migrations **001–013** are committed and validated by the repository's CI scripts.
+- Migrations **001–014** are committed and validated by the repository's CI scripts.
 - The migrations have **not** been applied to a live Supabase project.
 - Android source implements anonymous Auth session restore, stable device registration, owner-approved pairing, per-device RSA-OAEP world-key envelopes, encrypted initial snapshot delivery, typed encrypted event sync, private encrypted media upload/download/delete, owner key rotation, and the owner master-code workflow.
 - Live RLS/RPC/Storage behavior, owner-code setup and scene granting, reconnect behavior, and two-device acceptance remain unverified until a staging project is deployed and tested.
@@ -74,7 +74,7 @@ Also test malformed UUIDs, invalid ciphertext and Base64, oversized requests, ex
 
 ## Remaining release gates
 
-- Apply and review all 13 migrations on staging.
+- Apply and review all 14 migrations on staging.
 - Run the full owner/partner/third-party/revoked authorization matrix.
 - Test pairing, snapshot restore, event/media sync, offline reconnect, owner-code setup/verification/grant, and key rotation on two physical Android devices.
 - Define and test recovery for a lost or replaced device; device-bound Keystore keys do not automatically migrate.

@@ -18,7 +18,7 @@
 
 - [ ] إنشاء مشروع Supabase فعلي، مع الاحتفاظ بكلمة مرور قاعدة البيانات خارج المستودع.
 - [ ] تفعيل تسجيل الدخول المجهول (Anonymous Auth).
-- [ ] تطبيق migrations من 001 إلى 013 بالترتيب الوارد في [دليل النشر](SUPABASE_DEPLOYMENT.md).
+- [ ] تطبيق migrations من 001 إلى 014 بالترتيب الوارد في [دليل النشر](SUPABASE_DEPLOYMENT.md).
 - [ ] التأكد من وجود الحاوية الخاصة `world-media` وسياسات RLS/RPC كما يشرح الدليل.
 - [ ] إعداد `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY` فقط في Gradle properties المحلية أو GitHub Actions secrets.
 - [x] تدقيق CI رقم 651 لحزمة APK ولم يجد أي سر إداري؛ تبقى مراجعة إعدادات Supabase الفعلية قبل النشر.
