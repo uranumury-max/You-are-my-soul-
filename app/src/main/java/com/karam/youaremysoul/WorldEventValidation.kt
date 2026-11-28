@@ -71,10 +71,17 @@ internal object WorldEventValidation {
             answer.isNotBlank() &&
             createdAtEpochMs > 0L
 
-    fun settings(worldName: String?, relationshipStartDate: String?): Boolean {
+    fun settings(
+        worldName: String?,
+        relationshipStartDate: String?,
+        journeyStartDate: String? = null
+    ): Boolean {
         if (worldName != null && (worldName.isBlank() || worldName.length > 40)) return false
         if (relationshipStartDate != null && relationshipStartDate.isNotBlank()) {
             if (runCatching { LocalDate.parse(relationshipStartDate) }.isFailure) return false
+        }
+        if (journeyStartDate != null && journeyStartDate.isNotBlank()) {
+            if (runCatching { LocalDate.parse(journeyStartDate) }.isFailure) return false
         }
         return true
     }
