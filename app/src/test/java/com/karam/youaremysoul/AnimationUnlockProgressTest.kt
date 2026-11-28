@@ -17,6 +17,17 @@ class AnimationUnlockProgressTest {
         assertEquals(7, calculateUnlockedAnimationCount(start, start.plusDays(6)))
     }
 
+    @Test
+    fun journeyMilestonesUseTheDisplayedCalendarDay() {
+        val start = LocalDate.parse("2026-11-01")
+        val milestones = listOf(7, 10, 12, 15, 20)
+        assertEquals(-1, calculateJourneyMilestoneStage(start, start, milestones))
+        assertEquals(0, calculateJourneyMilestoneStage(start, start.plusDays(6), milestones))
+        assertEquals(2, calculateJourneyMilestoneStage(start, start.plusDays(11), milestones))
+        assertEquals(4, calculateJourneyMilestoneStage(start, start.plusDays(19), milestones))
+        assertEquals(-1, calculateJourneyMilestoneStage(start, start.minusDays(1), milestones))
+    }
+
     @Test fun allTwentyOneScenesAreAvailableOnDayTwentyOne() {
         val start = LocalDate.parse("2026-11-01")
         assertEquals(21, calculateUnlockedAnimationCount(start, start.plusDays(20)))
