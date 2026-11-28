@@ -74,6 +74,7 @@ internal fun AnimationGallerySection(
     }
     val dayNumber = calculateUnlockedAnimationCount(journeyStart, today)
     val earned = dayNumber
+    val availableCount = calculateAccessibleAnimationCount(earned, ownerMasterUnlocked, grantedScenes)
     var unlocked by remember(journeyStartDate) {
         mutableIntStateOf(
             if (journeyStartDate.isNotBlank()) earned
@@ -95,10 +96,10 @@ internal fun AnimationGallerySection(
                 Text("✦", color = Color(0xFFFFD68A), fontSize = 22.sp)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("تعمل المشاهد دون اتصال", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    Text("المفتوح يبقى محفوظاً على هذا الجهاز", color = Color.LightGray, fontSize = 10.sp)
+                    Text("تعمل الحركة محلياً", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("قد تحتاج صلاحيات المالك والمنح إلى اتصال لتحديثها", color = Color.LightGray, fontSize = 10.sp)
                 }
-                Text("$unlocked / 21", color = Color(0xFFFF9CCB), fontWeight = FontWeight.Bold)
+                Text("$availableCount / 21", color = Color(0xFFFF9CCB), fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(8.dp))
