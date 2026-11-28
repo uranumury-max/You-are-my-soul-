@@ -372,7 +372,16 @@ fun SoulWorldApp() {
     LaunchedEffect(worldLoaded, world?.localIsOwner, world?.journeyStartDate) {
         val current = world
         if (worldLoaded && current != null && current.localIsOwner && current.journeyStartDate.isBlank()) {
-            val sharedStart = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+            val galleryPrefs = context.getSharedPreferences(
+                "soul_animation_gallery", android.content.Context.MODE_PRIVATE
+            )
+            val savedJourneyStart = galleryPrefs.getLong("started_at", 0L)
+            val sharedStart = if (savedJourneyStart > 0L) {
+                java.time.Instant.ofEpochMilli(savedJourneyStart)
+                    .atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
+            } else {
+                java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+            }
             persist(current.copy(journeyStartDate = sharedStart))
         }
     }
