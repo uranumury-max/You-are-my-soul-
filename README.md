@@ -19,8 +19,9 @@ An Arabic privacy-policy draft is available at [`docs/PRIVACY_POLICY_DRAFT.md`](
 
 ## Current implementation checkpoint
 
-- Native Android/Compose scaffold with Arabic RTL UI, seven destinations, animated transitions, starfield, and developer credit.
+- Native Android/Compose scaffold with Arabic RTL UI, five primary bottom-navigation destinations, secondary messages/animation experiences inside the moments hub, animated transitions, starfield, and developer credit.
 - Dedicated animation gallery with 21 distinct animated scene entries, UTC calendar-based progressive unlocking, persistent unlock progress, and personalized scene presentation; still requires visual/device acceptance testing.
+- The supplied eight-screen visual reference now guides the cosmic home scene, relationship counter, compact five-item navigation, and discoverable secondary experiences; implementation details and physical-device visual acceptance criteria are recorded in [`docs/VISUAL_DESIGN_REFERENCE.md`](docs/VISUAL_DESIGN_REFERENCE.md).
 - Local world snapshot persistence with versioned authenticated encryption and fail-closed migration.
 - Stable local nine-digit device code plus a random per-installation UUID; code collisions are detected by the server and retried without changing the installation identity.
 - Pairing challenge/HMAC primitives and JVM tests.
