@@ -414,6 +414,14 @@ fun SoulWorldApp() {
                     val (_, applied) = syncCoordinator.syncAndApply(
                         session, java.util.UUID.fromString(cloudId), worldKeyVault
                     )
+                    // Refresh owner-scoped scene grants alongside periodic sync so a partner
+                    // sees a newly granted scene without leaving the gallery or restarting.
+                    val refreshedOwnerState = runCatching {
+                        ownerMasterRepository.loadState(session, java.util.UUID.fromString(cloudId))
+                    }.getOrNull()
+                    if (refreshedOwnerState != null && world?.cloudWorldId == cloudId) {
+                        ownerMasterState = refreshedOwnerState
+                    }
                     if (applied != null && world?.cloudWorldId == cloudId) {
                         world = applied
                         lastPersistedWorld = applied
