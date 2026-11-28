@@ -866,6 +866,7 @@ fun SoulWorldApp() {
                                 selected = momentsSelected,
                                 onSelected = { momentsSelected = it },
                                 messages = world?.messages.orEmpty(),
+                                messagesEnabled = world != null,
                                 localMessageSenderName = displayName.trim().ifBlank {
                                     world?.members?.firstOrNull { it.localCode == DeviceIdentity(context).code }?.displayName ?: "أنت"
                                 },
@@ -2048,6 +2049,7 @@ private fun MomentsHub(
     selected: String,
     onSelected: (String) -> Unit,
     messages: List<WorldMessage>,
+    messagesEnabled: Boolean,
     localMessageSenderName: String,
     messageText: String,
     onMessageText: (String) -> Unit,
@@ -2092,7 +2094,7 @@ private fun MomentsHub(
             when (selected) {
                 "القائمة" -> MomentsMenuSection(onSelect = onSelected)
                 "الحديقة" -> GardenSection(flowers, onPlant)
-                "رسائلنا" -> MessagesSection(messages, localMessageSenderName, messageText, onMessageText, enabled = true, onSend = onSendMessage)
+                "رسائلنا" -> MessagesSection(messages, localMessageSenderName, messageText, onMessageText, enabled = messagesEnabled, onSend = onSendMessage)
                 "الأنيميشن" -> AnimationGallerySection(
                     relationshipStartDate = relationshipStartDate,
                     names = memberNamesForGallery,
