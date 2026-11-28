@@ -56,7 +56,7 @@ SoulScene("عالمنا الأبدي","💖","مشهد ختامي يجمع رم�
 
 @Composable
 internal fun AnimationGallerySection(
-    relationshipStartDate: String = "",
+    journeyStartDate: String = "",
     names: List<String> = emptyList(),
     ownerMasterUnlocked: Boolean = false,
     grantedScenes: Set<Int> = emptySet()
@@ -64,8 +64,8 @@ internal fun AnimationGallerySection(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("soul_animation_gallery", Context.MODE_PRIVATE) }
     val today = LocalDate.now(ZoneOffset.UTC)
-    val journeyStart = remember(relationshipStartDate) {
-        runCatching { LocalDate.parse(relationshipStartDate) }.getOrNull()
+    val journeyStart = remember(journeyStartDate) {
+        runCatching { LocalDate.parse(journeyStartDate) }.getOrNull()
             ?: run {
                 val saved = prefs.getLong("started_at", 0L)
                 if (saved > 0L) Instant.ofEpochMilli(saved).atZone(ZoneOffset.UTC).toLocalDate()
