@@ -2080,6 +2080,7 @@ private fun MomentsHub(
     flowers: Int, onPlant: () -> Unit, answer: String,
     onAnswer: (String) -> Unit,
     dailyAnswers: List<DailyAnswerEntry>,
+    answerDate: String,
     currentAuthorCode: String,
     memberNames: Map<String, String>,
     capsules: List<FutureCapsule>,
@@ -2121,7 +2122,12 @@ private fun MomentsHub(
                     grantedScenes = grantedScenes
                 )
                 "سؤال اليوم" -> DailyQuestionSection(
-                    answer, onAnswer, dailyAnswers, currentAuthorCode, memberNames
+                    answer = answer,
+                    onAnswer = onAnswer,
+                    dailyAnswers = dailyAnswers,
+                    answerDate = answerDate,
+                    currentAuthorCode = currentAuthorCode,
+                    memberNames = memberNames
                 )
                 "مفاجأة اليوم" -> DailySurpriseSection()
                 "كبسولة المستقبل" -> CapsuleSection(capsules, onCreateCapsule, onOpenCapsule)
