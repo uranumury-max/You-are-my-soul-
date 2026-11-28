@@ -4,27 +4,27 @@ import org.json.JSONObject
 
 /**
  * A settings event is a field-level patch, not a replacement snapshot.
- * Events are replayed by ascending server sequence; therefore edits to different
- * fields compose, while edits to the same field use deterministic server order.
+ * Events are replayed by ascending server sequence; edits to separate fields compose.
  */
 internal data class WorldSettingsPatch(
     val worldName: String?,
-    val relationshipStartDate: String?
+    val relationshipStartDate: String?,
+    val journeyStartDate: String?
 ) {
     fun applyTo(snapshot: WorldSnapshot): WorldSnapshot = snapshot.copy(
         worldName = worldName ?: snapshot.worldName,
-        relationshipStartDate = relationshipStartDate ?: snapshot.relationshipStartDate
+        relationshipStartDate = relationshipStartDate ?: snapshot.relationshipStartDate,
+        journeyStartDate = journeyStartDate ?: snapshot.journeyStartDate
     )
 
     companion object {
         fun fromPayload(payload: JSONObject): WorldSettingsPatch? {
             val name = if (payload.has("worldName")) payload.optString("worldName") else null
-            val date = if (payload.has("relationshipStartDate")) {
-                payload.optString("relationshipStartDate")
-            } else null
-            if (name == null && date == null) return null
-            if (!WorldEventValidation.settings(name, date)) return null
-            return WorldSettingsPatch(name, date)
+            val date = if (payload.has("relationshipStartDate")) payload.optString("relationshipStartDate") else null
+            val journeyDate = if (payload.has("journeyStartDate")) payload.optString("journeyStartDate") else null
+            if (name == null && date == null && journeyDate == null) return null
+            if (!WorldEventValidation.settings(name, date, journeyDate)) return null
+            return WorldSettingsPatch(name, date, journeyDate)
         }
     }
 }
