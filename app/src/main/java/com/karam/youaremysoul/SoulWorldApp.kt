@@ -1914,7 +1914,7 @@ private fun MemoriesSection(
                                         )
                                         Spacer(Modifier.weight(1f))
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("${item.sizeBytes / 1024} KB", color = Color.White.copy(alpha = .55f), fontSize = 8.sp, modifier = Modifier.weight(1f))
+                                            Text("${item.sizeBytes / 1024} كيلوبايت", color = Color.White.copy(alpha = .55f), fontSize = 8.sp, modifier = Modifier.weight(1f))
                                             TextButton(
                                                 onClick = { mediaToDelete = item },
                                                 enabled = mediaEnabled,
