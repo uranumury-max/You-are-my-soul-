@@ -159,12 +159,16 @@ internal class WorldMutationSync(
         }
 
         if (next.worldName != previous.worldName ||
-            next.relationshipStartDate != previous.relationshipStartDate
+            next.relationshipStartDate != previous.relationshipStartDate ||
+            next.journeyStartDate != previous.journeyStartDate
         ) {
             changes += SyncEventType.SETTINGS_UPDATE to JSONObject().apply {
                 if (next.worldName != previous.worldName) put("worldName", next.worldName)
                 if (next.relationshipStartDate != previous.relationshipStartDate) {
                     put("relationshipStartDate", next.relationshipStartDate)
+                }
+                if (next.journeyStartDate != previous.journeyStartDate) {
+                    put("journeyStartDate", next.journeyStartDate)
                 }
             }
         }
