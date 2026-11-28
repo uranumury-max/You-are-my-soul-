@@ -839,6 +839,9 @@ fun SoulWorldApp() {
                             )
                             "رسائلنا" -> MessagesSection(
                                 messages = world?.messages.orEmpty(),
+                                localSenderName = displayName.trim().ifBlank {
+                                    world?.members?.firstOrNull { it.localCode == DeviceIdentity(context).code }?.displayName ?: "أنت"
+                                },
                                 text = messageText,
                                 onText = { messageText = it },
                                 enabled = world != null,
@@ -890,7 +893,6 @@ fun SoulWorldApp() {
                                         messageText = ""
                                     }
                                 },
-                                relationshipStartDate = world?.relationshipStartDate.orEmpty(),
                                 memberNamesForGallery = world?.members?.map { it.displayName }?.filter { it.isNotBlank() } ?: emptyList(),
                                 ownerMasterUnlocked = ownerMasterState.unlocked,
                                 grantedScenes = ownerMasterState.grantedScenes,
