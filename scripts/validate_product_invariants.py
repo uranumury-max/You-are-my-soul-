@@ -27,8 +27,8 @@ def main() -> int:
     gallery_progress = (ROOT / "app/src/main/java/com/karam/youaremysoul/AnimationUnlockProgress.kt").read_text(encoding="utf-8")
     if "calculateAccessibleAnimationCount" not in gallery_progress or "ownerMasterUnlocked" not in gallery_progress or "grantedScenes" not in gallery_progress:
         fail("gallery availability count must include owner unlocks and explicit scene grants")
-    if "calculateAccessibleAnimationCount(earned, ownerMasterUnlocked, grantedScenes)" not in gallery:
-        fail("gallery must display the combined count of accessible scenes")
+    if "calculateAccessibleAnimationCount(unlocked, ownerMasterUnlocked, grantedScenes)" not in gallery:
+        fail("gallery must display combined accessible scenes using its persisted unlock state")
 
     importer = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldMediaImporter.kt").read_text(encoding="utf-8")
     validator = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldEventValidation.kt").read_text(encoding="utf-8")
