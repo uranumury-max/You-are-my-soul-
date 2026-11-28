@@ -33,6 +33,18 @@ class AnimationUnlockProgressTest {
         assertEquals(21, calculateUnlockedAnimationCount(start, start.plusDays(20)))
     }
 
+    @Test fun ownerMasterAccessCountsAllTwentyOneScenesAsAvailable() {
+        assertEquals(21, calculateAccessibleAnimationCount(4, true, emptySet()))
+    }
+
+    @Test fun grantedScenesAreIncludedWithoutDoubleCountingEarnedScenes() {
+        assertEquals(5, calculateAccessibleAnimationCount(3, false, setOf(3, 4, 5)))
+    }
+
+    @Test fun invalidSceneGrantsDoNotInflateAvailableCount() {
+        assertEquals(2, calculateAccessibleAnimationCount(2, false, setOf(0, 22, -1)))
+    }
+
     @Test fun sameDayNeverUnlocksMoreThanOneScene() {
         val date = LocalDate.parse("2026-11-27")
         assertEquals(1, calculateUnlockedAnimationCount(date, date))
