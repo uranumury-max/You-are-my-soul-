@@ -189,6 +189,7 @@ fun SoulWorldApp() {
         }
     }
     var tab by remember { mutableStateOf("العالم") }
+    var momentsSelected by remember { mutableStateOf("الحديقة") }
     val tabs = listOf("العالم", "الربط", "الذكريات", "لحظاتنا", "الإعدادات")
     LaunchedEffect(tab) { if (tab != "الذكريات") mediaPreview = null }
     val symbols = listOf("♡", "⌁", "✿", "✦", "⚙")
@@ -862,6 +863,8 @@ fun SoulWorldApp() {
                                 }
                             )
                             "لحظاتنا" -> MomentsHub(
+                                selected = momentsSelected,
+                                onSelected = { momentsSelected = it },
                                 messages = world?.messages.orEmpty(),
                                 messageText = messageText,
                                 onMessageText = { messageText = it },
@@ -1029,8 +1032,8 @@ fun SoulWorldApp() {
                                     persist(WorldSnapshot("عالمنا الخاص", code, listOf(WorldMember(code, "صاحب العالم", true)), 0, emptyList(), cloudWorldId = java.util.UUID.randomUUID().toString()))
                                     tab = "الربط"
                                 },
-                                onOpenMoments = { tab = "لحظاتنا" },
-                                onOpenAnimations = { tab = "لحظاتنا" }
+                                onOpenMoments = { momentsSelected = "الحديقة"; tab = "لحظاتنا" },
+                                onOpenAnimations = { momentsSelected = "الأنيميشن"; tab = "لحظاتنا" }
                             )
                         }
                         }
@@ -1965,6 +1968,8 @@ private fun MessagesSection(
 
 @Composable
 private fun MomentsHub(
+    selected: String,
+    onSelected: (String) -> Unit,
     messages: List<WorldMessage>,
     messageText: String,
     onMessageText: (String) -> Unit,
@@ -1991,7 +1996,6 @@ private fun MomentsHub(
     stage: Int,
     relationshipStartDate: String
 ) {
-    var selected by remember { mutableStateOf("الحديقة") }
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 8.dp),
@@ -2000,7 +2004,7 @@ private fun MomentsHub(
             listOf("الحديقة", "رسائلنا", "سؤال اليوم", "مفاجأة اليوم", "الرحلة", "كبسولة المستقبل", "لوحتنا", "مساحة التفاهم", "الأنيميشن").forEach { item ->
                 FilterChip(
                     selected = selected == item,
-                    onClick = { selected = item },
+                    onClick = { onSelected(item) },
                     label = { Text(item, fontSize = 11.sp) }
                 )
             }
