@@ -1,7 +1,7 @@
 package com.karam.youaremysoul
 
 object WorldLimits {
-    const val MAX_MEMBERS = 5
+    const val MAX_MEMBERS = 2
     const val MAX_MEDIA_ITEMS = 100
     const val MAX_DRAWING_VERSIONS = 8
     const val DEVICE_CODE_DIGITS = 9
