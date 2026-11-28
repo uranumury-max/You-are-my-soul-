@@ -866,6 +866,9 @@ fun SoulWorldApp() {
                                 selected = momentsSelected,
                                 onSelected = { momentsSelected = it },
                                 messages = world?.messages.orEmpty(),
+                                localMessageSenderName = displayName.trim().ifBlank {
+                                    world?.members?.firstOrNull { it.localCode == DeviceIdentity(context).code }?.displayName ?: "أنت"
+                                },
                                 messageText = messageText,
                                 onMessageText = { messageText = it },
                                 onSendMessage = {
@@ -1906,6 +1909,7 @@ private fun MemoriesSection(
 @Composable
 private fun MessagesSection(
     messages: List<WorldMessage>,
+    localSenderName: String,
     text: String,
     onText: (String) -> Unit,
     enabled: Boolean,
@@ -1928,22 +1932,34 @@ private fun MessagesSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(messages, key = { it.id }) { message ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = CardTone),
-                        shape = RoundedCornerShape(18.dp)
+                    val isMine = message.senderName == localSenderName
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(message.senderName, color = Rose, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                Text(
-                                    java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-                                        .format(java.util.Date(message.createdAtEpochMs)),
-                                    color = Color.LightGray,
-                                    fontSize = 10.sp
-                                )
+                        Card(
+                            modifier = Modifier.fillMaxWidth(.86f),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isMine) Color(0xCC65316F) else Color(0xAA28172F)
+                            ),
+                            shape = RoundedCornerShape(
+                                topStart = 18.dp, topEnd = 18.dp,
+                                bottomStart = if (isMine) 18.dp else 5.dp,
+                                bottomEnd = if (isMine) 5.dp else 18.dp
+                            )
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(message.senderName, color = if (isMine) Color(0xFFFFB8DF) else Gold, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                    Text(
+                                        java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                                            .format(java.util.Date(message.createdAtEpochMs)),
+                                        color = Color.White.copy(alpha = .58f),
+                                        fontSize = 9.sp
+                                    )
+                                }
+                                Text(message.text, color = Color.White, fontSize = 14.sp)
                             }
-                            Text(message.text, color = Color.White, fontSize = 14.sp)
                         }
                     }
                 }
@@ -1971,6 +1987,7 @@ private fun MomentsHub(
     selected: String,
     onSelected: (String) -> Unit,
     messages: List<WorldMessage>,
+    localMessageSenderName: String,
     messageText: String,
     onMessageText: (String) -> Unit,
     onSendMessage: () -> Unit,
@@ -2011,7 +2028,7 @@ private fun MomentsHub(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (selected) {
                 "الحديقة" -> GardenSection(flowers, onPlant)
-                "رسائلنا" -> MessagesSection(messages, messageText, onMessageText, enabled = true, onSend = onSendMessage)
+                "رسائلنا" -> MessagesSection(messages, localMessageSenderName, messageText, onMessageText, enabled = true, onSend = onSendMessage)
                 "الأنيميشن" -> AnimationGallerySection(
                     relationshipStartDate = relationshipStartDate,
                     names = memberNamesForGallery,
