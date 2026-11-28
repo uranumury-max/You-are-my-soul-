@@ -1193,7 +1193,7 @@ fun SoulWorldApp() {
                         } catch (error: SupabaseAuthException) {
                             ownerMasterStatus = when (error.safeCode) {
                                 "owner_master_rate_limited" -> "تجاوزت محاولات التحقق المسموحة؛ انتظر 15 دقيقة."
-                                "owner_master_authorization_failed" -> "هذا الحساب ليس عضواً نشطاً في العالم."
+                                "owner_master_authorization_failed" -> "هذه الصلاحية مخصصة لمالك العالم فقط."
                                 else -> "تعذر التحقق (${error.safeCode})."
                             }
                         } catch (_: Exception) {
