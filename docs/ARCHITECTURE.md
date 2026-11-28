@@ -13,7 +13,7 @@ A phone can serve as a host while its process, power, and network are available.
 The implemented source flow is: copy local app code -> enter peer code -> send an authenticated join request -> owner approves or declines -> approved device receives its per-device world-key envelope and encrypted initial snapshot. It remains unverified against a deployed backend.
 
 ## Product constraints
-- Up to five participants.
+- Exactly two active participants: the owner and one partner. The shared world is intentionally a couple space, not a group room.
 - Arabic RTL interface.
 - Android-native Kotlin/Compose; no WebView.
 - Preserve local data and migrations as the app evolves.
@@ -48,12 +48,12 @@ The implemented source flow is: copy local app code -> enter peer code -> send a
 
 
 ## Pairing protocol foundation
-- Validate the nine-digit identifiers and the five-member capacity before accepting a join request.
+- Validate the nine-digit discovery identifiers and enforce the two-active-member limit before accepting a join request.
 - A device identifier is public discovery data, not an authenticator.
 - The protocol primitives use a random 256-bit pairing secret, a fresh 256-bit nonce, a two-minute challenge lifetime, HMAC-SHA256 proofs, constant-time signature comparison, and single-use challenge consumption.
 - Invalid proofs consume their challenge to prevent repeated guesses against one nonce. Basic per-device attempt throttling is included.
 - These primitives are not a network transport. They must only be used after a certificate-authenticated encrypted channel is established; never expose the pairing secret over raw TCP, local broadcast, or cleartext HTTP.
-- The Connection screen now sends authenticated device-code join requests and lets the local world owner approve or decline them through protected RPCs. This has not been verified against a live project. Approval creates membership only; it does not yet distribute world encryption keys or synchronize content.
+- The Connection screen sends authenticated device-code join requests and lets the owner approve or decline through protected RPCs. After approval, the owner publishes a per-device encrypted world-key envelope and encrypted initial snapshot; the approved device imports its envelope and restores the snapshot. Ongoing encrypted event synchronization is implemented in source, but these flows remain unverified against a deployed project and two physical devices.
 - Before remote pairing is released, implement and test TLS certificate identity/pinning, host authorization, persistent rate limiting, replay protection across reconnects, and LAN/NAT traversal behavior.
 
 
@@ -78,9 +78,9 @@ The selected target is a hybrid cloud-first, offline-capable design:
 - **Realtime:** Realtime is a notification that new events may exist, not the sole delivery mechanism. On reconnect or missed notifications, clients fetch events from the last acknowledged cursor.
 - **Pairing:** the nine-digit device code is only a human-friendly discovery hint. Android now creates a random per-installation UUID and automatically registers that UUID plus the nine-digit code through the authenticated `register_device_code` RPC; the server derives the account ID from `auth.uid()`. The RPC detects both pre-existing and concurrent code collisions, and the client rotates the public code and retries a bounded number of times without changing the installation UUID. The migration also defines account-level lookup throttling, join requests, explicit owner approval/decline, a five-member cap, expiring one-time invitations, and owner revocation. The code is never an authenticator. The join-request and owner-approval UI flows are implemented in source; live backend verification remains pending. Additional IP/device-level abuse protection must be added at the Edge/API boundary before public launch.
 - **Transport:** use HTTPS/WSS with platform certificate validation. Do not add brittle certificate pins without a tested pin-rotation and backup-pin process. Never ship a Supabase service-role/secret key in the APK; only publishable client configuration may be embedded, and every exposed table/function/storage object must enforce least-privilege authorization. The migration defines restrictive RLS policies and security-definer RPCs with fixed search paths.
-- **End-to-end privacy:** an AES-GCM content-envelope primitive now binds ciphertext to the world ID, event ID, event type, and key version. A local world-key vault wraps per-world 256-bit keys with a non-exportable Android Keystore key. These primitives are not yet connected to app content or cloud upload, and no member-to-member key distribution exists. Before upload, private content must be encrypted on-device; distribute keys only through an authenticated public-key envelope exchange after owner approval, and rotate the key for future content after member revocation. Do not claim old content is inaccessible to a removed member if that member already downloaded it.
+- **End-to-end privacy:** an AES-GCM content-envelope primitive now binds ciphertext to the world ID, event ID, event type, and key version. A local world-key vault wraps per-world 256-bit keys with a non-exportable Android Keystore key. The content-envelope primitive and world-key vault are integrated with event and media upload. Android registers installation-specific RSA public keys; the owner distributes the world key in a separate authenticated envelope to each approved active device. Key rotation is implemented in source and requires live multi-device validation. Rotate for future content after revocation; previously downloaded content cannot be remotely erased. Do not claim old content is inaccessible to a removed member if that member already downloaded it.
 - **Recovery:** provide an explicit encrypted recovery/export path. A device-bound Android Keystore key alone cannot restore data on a replacement phone. Recovery must be designed before promising account/device recovery; do not silently upload plaintext keys.
-- **Scale:** cap a world at five active members. Apply server-side rate limits, payload-size limits, schema validation, audit events for membership changes, and per-world authorization on every operation.
+- **Scale:** enforce exactly two active members per world (owner plus partner). Apply server-side rate limits, payload-size limits, schema validation, and per-world authorization on every operation.
 
 ### Important implementation boundary
 This is the chosen architecture, not a claim that cloud synchronization already works. The repository contains encrypted local snapshot storage, a UI-integrated Room outbox, device-specific key exchange, authenticated pairing flows, and event replay. There is no provisioned Supabase project, no deployed cloud schema, and no live network pairing or two-device synchronization validation. Do not show a successful connection state until a real server acknowledgement is received.
@@ -89,8 +89,8 @@ This is the chosen architecture, not a claim that cloud synchronization already 
 1. Move the encrypted snapshot into Room with a recoverable migration (implementation is present; validation remains).
 2. Verify atomic Room snapshot/baseline/outbox commits and deterministic replay with migration and process-death tests.
 3. Apply the checked-in Supabase migrations to staging and pass the owner/member/revocation authorization matrix.
-4. Complete authenticated Android networking and server-authorized pairing (anonymous Auth session restore, device registration, join requests, owner inbox, and approve/decline UI are implemented; live deployment and end-to-end verification remain).
-5. Add end-to-end encrypted event/media synchronization, reconnect recovery, and revocation/key rotation.
+4. Deploy and verify authenticated Android networking and server-authorized pairing, owner approval, per-device key-envelope delivery, encrypted snapshot bootstrap, and ongoing event/media sync; source implementation exists, while live integration verification remains.
+5. Validate end-to-end encrypted event/media synchronization, reconnect recovery, member revocation, and key rotation on real devices; source implementation exists, recovery and forward secrecy remain incomplete.
 6. Add integration tests, abuse/rate-limit tests, backup/restore tests, and real multi-device tests before release.
 
 
@@ -100,13 +100,13 @@ The checked-in migration currently defines:
 - Private world invitation hashes with expiry and single-use acceptance.
 - Device-code registration and account-level throttling for code lookups.
 - Join requests resolved from a nine-digit device discovery code, with validated participant display names, per-account and per-world request throttles, and explicit owner approve/decline RPCs (migration 003).
-- Owner-only member revocation and a five-active-member cap protected by per-world row locks during admission.
+- Owner-only member revocation and a strict two-active-member cap protected by per-world row locks during admission.
 - An append-only event stream with per-world idempotency and server sequence.
 - A private encrypted-media bucket with member-scoped object policies.
 - Realtime publication of the event table as a notification channel; cursor-based fetch remains authoritative.
 
 Security boundaries and remaining work:
-- The SQL migrations 001–005 are source code only until applied to a newly provisioned Supabase project and reviewed against its actual Auth/Storage settings.
+- The SQL migrations 001–013 are source code only until applied to a newly provisioned Supabase project and reviewed against its actual Auth/Storage settings.
 - Pairing lookups are rate-limited per authenticated account and per target world (20 requests per ten-minute world window). Add IP/device-level throttling and monitoring at the API/Edge layer to resist account farming and enumeration.
 - The app must generate high-entropy invite tokens and send only SHA-256 hashes to the database; the raw token must never be logged.
 - The event ciphertext envelope and local world-key vault are integrated with content changes and encrypted event uploads. Migration 004 adds authenticated per-installation RSA public-key registration; Android Keystore keeps the corresponding private key non-exportable, and the client has an RSA-OAEP-SHA-256 envelope primitive. Migration 005 adds owner-only discovery of active member device public keys, owner-only publishing of per-device RSA-OAEP envelopes, and recipient-only envelope reads. The Android owner approval path distributes the existing world key to registered active devices; the approved requester can retrieve and locally re-wrap its own envelope. An encrypted initial world snapshot is now appended after owner approval and restored by the approved device after it imports its own envelope. Ongoing granular edit synchronization is present in source; encrypted offline recovery is implemented through a durable baseline, while account/device recovery, key rotation, and forward secrecy remain incomplete.
@@ -126,7 +126,7 @@ The follow-up migration `202611270002_append_world_event_rpc.sql` removes direct
 - Build-time configuration accepts only an HTTPS Supabase project root and a publishable key (`sb_publishable_`) or legacy anon JWT; service-role/secret keys are rejected.
 - GitHub Actions receives `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from repository secrets. These are intentionally not committed to source control.
 - On configured startup, the app restores or creates an anonymous Supabase Auth session, persists it with a dedicated Keystore-backed cipher, then registers the installation through the protected RPC. Connectivity restoration triggers another bounded authentication/registration attempt. Each local world now carries a stable cloud UUID; the app idempotently creates and verifies its owner row in `public.worlds`, whose database trigger creates the owner membership. The app does not claim this succeeded when the project is not configured or the server rejects the request.
-- Live Auth, RLS, RPC, migration, event-envelope validation, refresh-rotation, owner/member/revoked-member authorization, and device-reinstall/recovery behavior remain unverified until a Supabase project is provisioned and end-to-end tests run. Join approval does not yet establish member encryption keys or deliver the existing world snapshot.
+- Live Auth, RLS, RPC, migration, event-envelope validation, refresh-rotation, owner/member/revoked-member authorization, and device-reinstall/recovery behavior remain unverified until a Supabase project is provisioned and end-to-end tests run. Pairing, per-device key delivery, initial snapshot restoration, and encrypted event/media sync are implemented in source but await live acceptance.
 
 ## Encrypted shared-world event flow
 - The owner publishes a complete encrypted WORLD_UPDATE checkpoint when approving a new member. The checkpoint is encrypted with the per-world AES-256 key and bound to the world ID, event ID, event type, and key version as AES-GCM associated data.
