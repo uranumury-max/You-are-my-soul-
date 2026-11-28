@@ -54,6 +54,8 @@ data class WorldSnapshot(
     val dailyAnswer: String = "",
     val dailyAnswers: List<DailyAnswerEntry> = emptyList(),
     val relationshipStartDate: String = "",
+    /** Shared first day of the 21-scene journey; independent from the relationship counter. */
+    val journeyStartDate: String = "",
     /** Stable cloud world UUID; blank until assigned for legacy local worlds. */
     val cloudWorldId: String = "",
     /** True only when this installation owns the local world. */
