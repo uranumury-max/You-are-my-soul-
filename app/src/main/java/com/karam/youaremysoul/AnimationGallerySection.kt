@@ -63,7 +63,7 @@ internal fun AnimationGallerySection(
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("soul_animation_gallery", Context.MODE_PRIVATE) }
-    val today = LocalDate.now(ZoneOffset.UTC)
+    val today = rememberUtcToday()
     val journeyStart = remember(journeyStartDate) {
         runCatching { LocalDate.parse(journeyStartDate) }.getOrNull()
             ?: run {
