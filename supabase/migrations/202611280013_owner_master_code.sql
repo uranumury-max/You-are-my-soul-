@@ -122,6 +122,20 @@ begin
     if not public.is_active_world_member(p_world_id) then
         raise exception 'active world member required' using errcode = '42501';
     end if;
+    -- The master code is an owner capability, not a partner unlock bypass.
+    if not exists (
+        select 1
+          from public.worlds w
+          join public.world_members m
+            on m.world_id = w.id
+           and m.user_id = w.owner_id
+           and m.member_role = 'owner'
+           and m.revoked_at is null
+         where w.id = p_world_id
+           and w.owner_id = auth.uid()
+    ) then
+        raise exception 'world owner required' using errcode = '42501';
+    end if;
 
     insert into public.owner_master_attempt_limits(world_id, user_id, window_started_at, attempts)
     values (p_world_id, auth.uid(), now(), 1)
@@ -175,6 +189,20 @@ begin
     end if;
     if not public.is_active_world_member(p_world_id) then
         raise exception 'active world member required' using errcode = '42501';
+    end if;
+    -- Defense in depth: only the world's active owner can exercise grants.
+    if not exists (
+        select 1
+          from public.worlds w
+          join public.world_members m
+            on m.world_id = w.id
+           and m.user_id = w.owner_id
+           and m.member_role = 'owner'
+           and m.revoked_at is null
+         where w.id = p_world_id
+           and w.owner_id = auth.uid()
+    ) then
+        raise exception 'world owner required' using errcode = '42501';
     end if;
     if not exists (
         select 1 from public.owner_master_unlocks u
