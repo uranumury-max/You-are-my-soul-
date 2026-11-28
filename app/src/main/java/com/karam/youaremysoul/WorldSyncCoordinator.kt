@@ -6,6 +6,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
+internal fun shouldRebuildSyncedSnapshot(
+    hasPendingLocalEvents: Boolean,
+    moreRemoteEventsAvailable: Boolean
+): Boolean = !hasPendingLocalEvents && !moreRemoteEventsAvailable
+
 data class SyncPassResult(
     val uploadedEvents: Int,
     val downloadedEvents: Int,
@@ -29,6 +34,14 @@ class WorldSyncCoordinator(context: Context) {
         worldKeyVault: WorldKeyVault
     ): Pair<SyncPassResult, WorldSnapshot?> {
         val result = syncOnce(session, worldId)
+        // Keep the durable optimistic local snapshot visible until both the
+        // outbox and remote page tail are drained; partial replay can omit edits.
+        if (!shouldRebuildSyncedSnapshot(
+                hasPendingLocalEvents = localStore.hasPendingEvents(worldId),
+                moreRemoteEventsAvailable = result.moreRemoteEventsAvailable
+            )
+        ) return result to null
+
         val reducer = WorldEventReducer(
             syncStore = RoomSyncStore(appContext),
             snapshotStore = LocalWorldStore(appContext),
