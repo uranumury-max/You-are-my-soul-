@@ -369,6 +369,14 @@ fun SoulWorldApp() {
         }
     }
 
+    LaunchedEffect(worldLoaded, world?.localIsOwner, world?.journeyStartDate) {
+        val current = world
+        if (worldLoaded && current != null && current.localIsOwner && current.journeyStartDate.isBlank()) {
+            val sharedStart = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+            persist(current.copy(journeyStartDate = sharedStart))
+        }
+    }
+
     LaunchedEffect(worldLoaded, cloudAuthenticated, worldKeyReady, world?.cloudWorldId, networkRevision) {
         val current = world
         if (!worldLoaded || !cloudAuthenticated || !worldKeyReady ||
@@ -1021,10 +1029,10 @@ fun SoulWorldApp() {
                                         }
                                     }
                                 },
-                                stage = calculateJourneyStage(world?.relationshipStartDate.orEmpty()),
-                                relationshipStartDate = world?.relationshipStartDate.orEmpty()
+                                stage = calculateJourneyStage(world?.journeyStartDate.orEmpty()),
+                                journeyStartDate = world?.journeyStartDate.orEmpty()
                             )
-                            "الأنيميشن" -> AnimationGallerySection(relationshipStartDate = world?.relationshipStartDate.orEmpty(), names = world?.members?.map { it.displayName }?.filter { it.isNotBlank() } ?: emptyList(), ownerMasterUnlocked = ownerMasterState.unlocked, grantedScenes = ownerMasterState.grantedScenes)
+                            "الأنيميشن" -> AnimationGallerySection(journeyStartDate = world?.journeyStartDate.orEmpty(), names = world?.members?.map { it.displayName }?.filter { it.isNotBlank() } ?: emptyList(), ownerMasterUnlocked = ownerMasterState.unlocked, grantedScenes = ownerMasterState.grantedScenes)
                             "الإعدادات" -> SettingsSection(
                                 world = world,
                                 onName = { value -> world?.let { persist(it.copy(worldName = value)) } },
@@ -2075,7 +2083,7 @@ private fun MomentsHub(
     onSaveDrawingVersion: (String) -> Unit,
     onRestoreDrawingVersion: (String) -> Unit,
     stage: Int,
-    relationshipStartDate: String
+    journeyStartDate: String
 ) {
     Column(Modifier.fillMaxSize()) {
         if (selected != "القائمة") {
@@ -2098,7 +2106,7 @@ private fun MomentsHub(
                 "الحديقة" -> GardenSection(flowers, onPlant)
                 "رسائلنا" -> MessagesSection(messages, localMessageSenderName, messageText, onMessageText, enabled = messagesEnabled, onSend = onSendMessage)
                 "الأنيميشن" -> AnimationGallerySection(
-                    relationshipStartDate = relationshipStartDate,
+                    journeyStartDate = journeyStartDate,
                     names = memberNamesForGallery,
                     ownerMasterUnlocked = ownerMasterUnlocked,
                     grantedScenes = grantedScenes
@@ -2113,7 +2121,7 @@ private fun MomentsHub(
                     onSaveDrawingVersion, onRestoreDrawingVersion
                 )
                 "مساحة التفاهم" -> ReconciliationSection()
-                else -> JourneySection(stage, relationshipStartDate)
+                else -> JourneySection(stage, journeyStartDate)
             }
         }
     }
@@ -2840,10 +2848,10 @@ private fun CapsuleSection(
 }
 
 @Composable
-private fun JourneySection(stage: Int, relationshipStartDate: String) {
+private fun JourneySection(stage: Int, journeyStartDate: String) {
     val milestones = WorldLimits.journeyMilestones
     val titles = listOf("الشرارة الأولى", "مدارنا", "نجمة مشتركة", "مجرة الذكريات", "عالم لا ينتهي")
-    val elapsedDays = daysSinceRelationshipStart(relationshipStartDate)
+    val elapsedDays = daysSinceRelationshipStart(journeyStartDate)
     val pulse = rememberInfiniteTransition(label = "relationship_counter_pulse")
     val glow by pulse.animateFloat(
         initialValue = 0.72f,
@@ -2857,7 +2865,7 @@ private fun JourneySection(stage: Int, relationshipStartDate: String) {
     ) {
         Text("رحلتنا معاً", color = Gold, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         Text(
-            if (stage < 0) "أدخلوا تاريخ بداية رحلتكم من الإعدادات لتُفتح المراحل تلقائياً."
+            if (stage < 0) "يبدأ عدّ الرحلة عند إنشاء العالم، ثم تُفتح المراحل تلقائياً."
             else "تُفتح المراحل تلقائياً عند اكتمال الأيام المحددة.",
             color = Rose, fontSize = 12.sp
         )
@@ -2890,7 +2898,7 @@ private fun JourneySection(stage: Int, relationshipStartDate: String) {
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text("منذ $relationshipStartDate", color = Color.LightGray, fontSize = 11.sp)
+                    Text("منذ $journeyStartDate", color = Color.LightGray, fontSize = 11.sp)
                 }
             }
         }
