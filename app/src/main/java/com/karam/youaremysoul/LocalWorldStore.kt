@@ -156,6 +156,7 @@ class LocalWorldStore(context: Context) {
             }
         })
         put("relationshipStartDate", world.relationshipStartDate)
+        put("journeyStartDate", world.journeyStartDate)
         put("cloudWorldId", world.cloudWorldId)
         put("localIsOwner", world.localIsOwner)
         put("messages", JSONArray().apply {
@@ -289,6 +290,7 @@ class LocalWorldStore(context: Context) {
                 }
             }.takeLast(100),
             relationshipStartDate = json.optString("relationshipStartDate", ""),
+            journeyStartDate = json.optString("journeyStartDate", ""),
             cloudWorldId = json.optString("cloudWorldId", ""),
             localIsOwner = json.optBoolean("localIsOwner", true),
             messages = (0 until messagesJson.length()).map { index ->
