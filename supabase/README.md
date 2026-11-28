@@ -14,7 +14,7 @@ The Android app uses a cloud-first, offline-capable private world for exactly tw
 
 1. Create a dedicated Supabase staging project; keep its database password outside Git and chat.
 2. Enable anonymous sign-ins in Auth.
-3. Apply migrations 001–013 in order using the sequence in [the Android deployment guide](../docs/SUPABASE_DEPLOYMENT.md).
+3. Apply migrations 001–014 in order using the sequence in [the Android deployment guide](../docs/SUPABASE_DEPLOYMENT.md).
 4. Confirm the private `world-media` bucket and member-scoped policies are present. Migration 001 sets the storage limit; application code additionally limits the shared album to 100 items and 20 MiB per media file.
 5. Supply only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to local Gradle properties or GitHub Actions secrets.
 
@@ -43,7 +43,7 @@ The database limits code lookups to five per authenticated account per ten-minut
 
 ## Owner master-code capability
 
-Migration 013 supports one owner-configured master code per world. The server stores only a salted bcrypt verifier, never the plaintext code; verification attempts are rate-limited. A verified owner account can unlock all 21 animation scenes and grant an individual scene to the active partner. The code is configured once, must satisfy the client/server format rules, and must not be hardcoded into the APK or repository.
+Migration 014 restricts every scene grant to the active partner and blocks owner self-grants at the database layer. Migration 013 supports one owner-configured master code per world. The server stores only a salted bcrypt verifier, never the plaintext code; verification attempts are rate-limited. A verified owner account can unlock all 21 animation scenes and grant an individual scene to the active partner. The code is configured once, must satisfy the client/server format rules, and must not be hardcoded into the APK or repository.
 
 ## Required staging authorization tests
 
