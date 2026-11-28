@@ -50,6 +50,11 @@ def main() -> int:
     for required in ("extensions.crypt", "extensions.gen_salt", "attempts > 5", "configure_owner_master_code", "verify_owner_master_code", "grant_owner_scene"):
         if required not in master_code:
             fail(f"owner master-code migration missing security feature: {required}")
+    verify_fn = master_code.split("create or replace function public.verify_owner_master_code", 1)[1].split("$verify_owner_master_code$;", 1)[0]
+    grant_fn = master_code.split("create or replace function public.grant_owner_scene", 1)[1].split("$grant_owner_scene$;", 1)[0]
+    for function, label in ((verify_fn, "verification"), (grant_fn, "scene grant")):
+        if "w.owner_id = auth.uid()" not in function or "m.member_role = 'owner'" not in function:
+            fail(f"master-code {label} must be restricted to the active world owner")
     if re.search(r"\bcode\s+text\s+not null", master_code):
         fail("owner master code must never be stored as plaintext")
 
