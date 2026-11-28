@@ -1038,7 +1038,6 @@ fun SoulWorldApp() {
                                         }
                                     }
                                 },
-                                stage = calculateJourneyStage(world?.journeyStartDate.orEmpty()),
                                 journeyStartDate = world?.journeyStartDate.orEmpty()
                             )
                             "الأنيميشن" -> AnimationGallerySection(journeyStartDate = world?.journeyStartDate.orEmpty(), names = world?.members?.map { it.displayName }?.filter { it.isNotBlank() } ?: emptyList(), ownerMasterUnlocked = ownerMasterState.unlocked, grantedScenes = ownerMasterState.grantedScenes)
@@ -1498,7 +1497,8 @@ private fun WorldHome(
         animationSpec = infiniteRepeatable(tween(2600), repeatMode = RepeatMode.Reverse),
         label = "heart_pulse"
     )
-    val elapsed = world?.relationshipStartDate?.let(::daysSinceRelationshipStart)
+    val today = rememberUtcToday()
+    val elapsed = world?.relationshipStartDate?.let { daysSinceRelationshipStart(it, today) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
@@ -2091,7 +2091,6 @@ private fun MomentsHub(
     onUndoDrawing: () -> Unit,
     onSaveDrawingVersion: (String) -> Unit,
     onRestoreDrawingVersion: (String) -> Unit,
-    stage: Int,
     journeyStartDate: String
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -2130,7 +2129,7 @@ private fun MomentsHub(
                     onSaveDrawingVersion, onRestoreDrawingVersion
                 )
                 "مساحة التفاهم" -> ReconciliationSection()
-                else -> JourneySection(stage, journeyStartDate)
+                else -> JourneySection(journeyStartDate)
             }
         }
     }
@@ -2356,7 +2355,7 @@ private fun GardenSection(flowers: Int, onPlant: () -> Unit) {
 @Composable
 private fun DailySurpriseSection() {
     val surprises = DailySurpriseDeck.entries
-    val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+    val today = rememberUtcToday()
     val surprise = surprises[DailySurpriseSelector.indexForEpochDay(today.toEpochDay(), surprises.size)]
     val transition = rememberInfiniteTransition(label = "daily_surprise_glow")
     val glow by transition.animateFloat(
@@ -2404,7 +2403,7 @@ private fun DailyQuestionSection(
     memberNames: Map<String, String>
 ) {
     val questions = DailyQuestionDeck.entries
-    val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+    val today = rememberUtcToday()
     val todayText = today.toString()
     val question = questions[DailyQuestionSelector.indexForEpochDay(today.toEpochDay(), questions.size)]
     val responses = dailyAnswers.filter { it.date == todayText }.sortedBy { it.createdAtEpochMs }
@@ -2857,11 +2856,13 @@ private fun CapsuleSection(
 }
 
 @Composable
-private fun JourneySection(stage: Int, journeyStartDate: String) {
+private fun JourneySection(journeyStartDate: String) {
+    val today = rememberUtcToday()
+    val stage = calculateJourneyStage(journeyStartDate, today)
     val milestones = WorldLimits.journeyMilestones
     val titles = listOf("الشرارة الأولى", "مدارنا", "نجمة مشتركة", "مجرة الذكريات", "عالم لا ينتهي")
     val journeyDay = runCatching { java.time.LocalDate.parse(journeyStartDate) }.getOrNull()?.let {
-        calculateUnlockedAnimationCount(it, java.time.LocalDate.now(java.time.ZoneOffset.UTC))
+        calculateUnlockedAnimationCount(it, today)
     }
     val pulse = rememberInfiniteTransition(label = "relationship_counter_pulse")
     val glow by pulse.animateFloat(
@@ -3054,16 +3055,15 @@ private fun decodeMediaPreview(bytes: ByteArray): Bitmap? {
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
 }
 
-private fun calculateJourneyStage(startDate: String): Int {
+private fun calculateJourneyStage(startDate: String, today: java.time.LocalDate): Int {
     val start = runCatching { java.time.LocalDate.parse(startDate) }.getOrNull() ?: return -1
-    val elapsedDays = java.time.temporal.ChronoUnit.DAYS.between(start, java.time.LocalDate.now(java.time.ZoneOffset.UTC))
-    if (elapsedDays < 0) return -1
-    return calculateJourneyMilestoneStage(start, java.time.LocalDate.now(java.time.ZoneOffset.UTC), WorldLimits.journeyMilestones)
+    if (today.isBefore(start)) return -1
+    return calculateJourneyMilestoneStage(start, today, WorldLimits.journeyMilestones)
 }
 
 
-private fun daysSinceRelationshipStart(startDate: String): Long? {
+private fun daysSinceRelationshipStart(startDate: String, today: java.time.LocalDate): Long? {
     val start = runCatching { java.time.LocalDate.parse(startDate) }.getOrNull() ?: return null
-    val days = java.time.temporal.ChronoUnit.DAYS.between(start, java.time.LocalDate.now(java.time.ZoneOffset.UTC))
+    val days = java.time.temporal.ChronoUnit.DAYS.between(start, today)
     return days.takeIf { it >= 0 }
 }
