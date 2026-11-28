@@ -3058,7 +3058,7 @@ private fun calculateJourneyStage(startDate: String): Int {
     val start = runCatching { java.time.LocalDate.parse(startDate) }.getOrNull() ?: return -1
     val elapsedDays = java.time.temporal.ChronoUnit.DAYS.between(start, java.time.LocalDate.now(java.time.ZoneOffset.UTC))
     if (elapsedDays < 0) return -1
-    return WorldLimits.journeyMilestones.count { elapsedDays >= it } - 1
+    return calculateJourneyMilestoneStage(start, java.time.LocalDate.now(java.time.ZoneOffset.UTC), WorldLimits.journeyMilestones)
 }
 
 
