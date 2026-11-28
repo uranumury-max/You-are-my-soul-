@@ -105,7 +105,7 @@ interface SyncDao {
         SELECT * FROM sync_outbox
         WHERE worldId = :worldId
           AND nextAttemptAtEpochMs <= :nowEpochMs
-          AND attemptCount < :maxAttempts
+          AND attemptCount <= :maxAttempts
         ORDER BY queuedAtEpochMs ASC
         LIMIT :limit
         """
