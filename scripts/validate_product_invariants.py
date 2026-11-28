@@ -30,6 +30,10 @@ def main() -> int:
     if "calculateAccessibleAnimationCount(unlocked, ownerMasterUnlocked, grantedScenes)" not in gallery:
         fail("gallery must display combined accessible scenes using its persisted unlock state")
 
+    app = (ROOT / "app/src/main/java/com/karam/youaremysoul/SoulWorldApp.kt").read_text(encoding="utf-8")
+    if "ownerMasterRepository.loadState(session, java.util.UUID.fromString(cloudId))" not in app:
+        fail("periodic cloud sync must refresh partner scene grants without requiring a gallery restart")
+
     importer = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldMediaImporter.kt").read_text(encoding="utf-8")
     validator = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldEventValidation.kt").read_text(encoding="utf-8")
     expected_mimes = {"image/jpeg", "image/png", "image/webp"}
