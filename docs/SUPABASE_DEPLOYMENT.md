@@ -4,6 +4,8 @@ The Android client is deliberately not considered cloud-ready until these steps 
 
 ## 1. Create and configure the project
 
+Create **one central Supabase project for this app** and maintain it as the app owner. Ordinary app users and couples do not create Supabase projects or visit the Supabase dashboard; they only use the in-app world creation and pairing flow.
+
 1. Create a Supabase project and keep its database password outside this repository.
 2. Enable anonymous sign-ins in the project's Auth settings. The app creates an authenticated anonymous identity for each installation.
 3. Keep the project URL and the public publishable key available. The app accepts an `sb_publishable_...` key (or a legacy anon JWT); it rejects secret and service-role keys.
