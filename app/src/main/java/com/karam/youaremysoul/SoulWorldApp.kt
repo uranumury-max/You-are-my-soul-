@@ -189,9 +189,9 @@ fun SoulWorldApp() {
         }
     }
     var tab by remember { mutableStateOf("العالم") }
-    val tabs = listOf("العالم", "الربط", "الذكريات", "رسائلنا", "لحظاتنا", "الأنيميشن", "الإعدادات")
+    val tabs = listOf("العالم", "الربط", "الذكريات", "لحظاتنا", "الإعدادات")
     LaunchedEffect(tab) { if (tab != "الذكريات") mediaPreview = null }
-    val symbols = listOf("✧", "⌁", "♡", "✉", "✦", "❖", "⚙")
+    val symbols = listOf("♡", "⌁", "✿", "✦", "⚙")
     var worldName by remember { mutableStateOf("عالمنا الخاص") }
     var memoryText by remember { mutableStateOf("") }
     var messageText by remember { mutableStateOf("") }
@@ -450,6 +450,7 @@ fun SoulWorldApp() {
                         "الذكريات" -> "تفاصيل صغيرة تستحق البقاء"
                         "رسائلنا" -> "مساحة خاصة للكلمات بينكما"
                         "لحظاتنا" -> "تجارب صغيرة تصنع عالمكم"
+                        "لحظاتنا" -> "ذكريات صغيرة، وأسئلة ومفاجآت بينكما"
                         else -> "رتّبوا عالمكم كما تحبّون"
                     },
                     color = Color.White.copy(alpha = .62f), fontSize = 12.sp
@@ -861,6 +862,31 @@ fun SoulWorldApp() {
                                 }
                             )
                             "لحظاتنا" -> MomentsHub(
+                                messages = world?.messages.orEmpty(),
+                                messageText = messageText,
+                                onMessageText = { messageText = it },
+                                onSendMessage = {
+                                    val current = world
+                                    val value = messageText.trim()
+                                    if (current != null && value.isNotEmpty()) {
+                                        val localCode = DeviceIdentity(context).code
+                                        val sender = displayName.trim().ifBlank {
+                                            current.members.firstOrNull { it.localCode == localCode }?.displayName ?: "مشارك"
+                                        }
+                                        val message = WorldMessage(
+                                            id = java.util.UUID.randomUUID().toString(),
+                                            senderName = sender,
+                                            text = value,
+                                            createdAtEpochMs = System.currentTimeMillis()
+                                        )
+                                        persist(current.copy(messages = (current.messages + message).takeLast(100)))
+                                        messageText = ""
+                                    }
+                                },
+                                relationshipStartDate = world?.relationshipStartDate.orEmpty(),
+                                memberNamesForGallery = world?.members?.map { it.displayName }?.filter { it.isNotBlank() } ?: emptyList(),
+                                ownerMasterUnlocked = ownerMasterState.unlocked,
+                                grantedScenes = ownerMasterState.grantedScenes,
                                 flowers = world?.gardenFlowers ?: 0,
                                 onPlant = {
                                     val current = world ?: WorldSnapshot(
@@ -995,11 +1021,17 @@ fun SoulWorldApp() {
                                 onName = { value -> world?.let { persist(it.copy(worldName = value)) } },
                                 onRelationshipDate = { value -> world?.let { persist(it.copy(relationshipStartDate = value)) } }
                             )
-                            else -> WorldHome(world = world, canCreate = storageWarning.isBlank(), onCreate = {
-                                val code = DeviceIdentity(context).code
-                                persist(WorldSnapshot("عالمنا الخاص", code, listOf(WorldMember(code, "صاحب العالم", true)), 0, emptyList(), cloudWorldId = java.util.UUID.randomUUID().toString()))
-                                tab = "الربط"
-                            })
+                            else -> WorldHome(
+                                world = world,
+                                canCreate = storageWarning.isBlank(),
+                                onCreate = {
+                                    val code = DeviceIdentity(context).code
+                                    persist(WorldSnapshot("عالمنا الخاص", code, listOf(WorldMember(code, "صاحب العالم", true)), 0, emptyList(), cloudWorldId = java.util.UUID.randomUUID().toString()))
+                                    tab = "الربط"
+                                },
+                                onOpenMoments = { tab = "لحظاتنا" },
+                                onOpenAnimations = { tab = "لحظاتنا" }
+                            )
                         }
                         }
                     }
@@ -1419,7 +1451,13 @@ private fun StarField() {
 }
 
 @Composable
-private fun WorldHome(world: WorldSnapshot?, canCreate: Boolean, onCreate: () -> Unit) {
+private fun WorldHome(
+    world: WorldSnapshot?,
+    canCreate: Boolean,
+    onCreate: () -> Unit,
+    onOpenMoments: () -> Unit,
+    onOpenAnimations: () -> Unit
+) {
     val orbit = rememberInfiniteTransition(label = "world_orbit")
     val angle by orbit.animateFloat(
         initialValue = 0f, targetValue = (2f * Math.PI).toFloat(),
@@ -1431,46 +1469,114 @@ private fun WorldHome(world: WorldSnapshot?, canCreate: Boolean, onCreate: () ->
         animationSpec = infiniteRepeatable(tween(2600), repeatMode = RepeatMode.Reverse),
         label = "heart_pulse"
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-        Spacer(Modifier.height(10.dp))
-        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+    val elapsed = world?.relationshipStartDate?.let(::daysSinceRelationshipStart)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+    ) {
+        Spacer(Modifier.height(2.dp))
+        Box(Modifier.fillMaxWidth().height(292.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2f, size.height / 2f)
-                val outer = size.minDimension * .39f
-                val inner = size.minDimension * .25f
-                drawCircle(Brush.radialGradient(listOf(Rose.copy(alpha = .34f), Color.Transparent)), radius = size.minDimension * .49f)
-                drawCircle(Rose.copy(alpha = .32f), radius = outer, style = androidx.compose.ui.graphics.drawscope.Stroke(1.4f))
-                drawCircle(Gold.copy(alpha = .46f), radius = inner, style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
-                val outerPoint = Offset(center.x + cos(angle) * outer, center.y + sin(angle) * outer)
-                val innerPoint = Offset(center.x + cos(-angle * .72f) * inner, center.y + sin(-angle * .72f) * inner)
-                drawCircle(Gold, radius = 4.5f, center = outerPoint)
-                drawCircle(Rose.copy(alpha = .95f), radius = 3.5f, center = innerPoint)
-                drawCircle(Rose.copy(alpha = .16f), radius = 12f * pulse, center = center)
-                drawCircle(Rose, radius = 7f * pulse, center = center)
-            }
-            Text("♡", color = Rose, fontSize = 46.sp, fontWeight = FontWeight.Light)
-        }
-        Text(world?.worldName ?: "عالم يتكوّن منكم", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        Text(if (world == null) "ابدأ بإنشاء عالم محفوظ على هذا الهاتف" else "عالم محفوظ محلياً • ${world.members.size} مشارك",
-            color = Rose.copy(alpha = .9f), fontSize = 13.sp)
-        world?.relationshipStartDate?.let { startDate ->
-            daysSinceRelationshipStart(startDate)?.let { days ->
-                Text("منذ $days يوم من الحكاية", color = Gold.copy(alpha = .9f), fontSize = 13.sp)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = CardTone), shape = RoundedCornerShape(20.dp)) {
-            Column(Modifier.padding(16.dp)) {
-                Text(if (world == null) "بداية عالمكم" else "مركز عالمكم", color = Gold, fontWeight = FontWeight.Bold)
-                Text(if (world == null) "يُحفَظ العالم محلياً بتشفير آمن، وتنتقل التغييرات إلى الأجهزة المعتمدة بعد إعداد الخدمة وتوفر الاتصال." else "رمز المنشئ: ${world.hostCode}\nالذكريات المحفوظة: ${world.memories.size}\nمرحلة الرحلة: ${calculateJourneyStage(world.relationshipStartDate) + 1}",
-                    color = Color.White, modifier = Modifier.padding(top = 6.dp))
-                if (world == null) Button(onClick = onCreate, enabled = canCreate, modifier = Modifier.padding(top = 8.dp)) {
-                    Text(if (canCreate) "إنشاء عالمي" else "حُميت البيانات من الاستبدال")
+                val center = Offset(size.width * .5f, size.height * .48f)
+                val base = minOf(size.width, size.height) * .78f
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xAA7626B8), Color(0x557A2D9B), Color.Transparent), center, base * .72f),
+                    radius = base * .72f, center = center
+                )
+                repeat(54) { index ->
+                    val x = ((index * 37 + 13) % 97) / 100f * size.width
+                    val y = ((index * 61 + 7) % 89) / 100f * size.height
+                    val twinkle = .35f + .55f * ((sin(angle * (1.1f + index % 4) + index) + 1f) / 2f)
+                    drawCircle(
+                        if (index % 7 == 0) Gold.copy(alpha = twinkle) else Color(0xFFE6D7FF).copy(alpha = twinkle * .72f),
+                        radius = if (index % 9 == 0) 2.2f else 1.1f,
+                        center = Offset(x, y)
+                    )
                 }
+                drawContext.transform.rotate(angle * 57.2958f, center)
+                drawOval(
+                    Rose.copy(alpha = .64f),
+                    topLeft = Offset(center.x - base * .52f, center.y - base * .19f),
+                    size = androidx.compose.ui.geometry.Size(base * 1.04f, base * .38f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.1.dp.toPx())
+                )
+                drawOval(
+                    Gold.copy(alpha = .46f),
+                    topLeft = Offset(center.x - base * .40f, center.y - base * .12f),
+                    size = androidx.compose.ui.geometry.Size(base * .80f, base * .24f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
+                )
+                drawContext.transform.rotate(-angle * 57.2958f, center)
+                val heart = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(center.x, center.y + base * .23f * pulse)
+                    cubicTo(center.x - base * .48f, center.y - base * .08f, center.x - base * .32f, center.y - base * .48f, center.x, center.y - base * .20f)
+                    cubicTo(center.x + base * .32f, center.y - base * .48f, center.x + base * .48f, center.y - base * .08f, center.x, center.y + base * .23f * pulse)
+                    close()
+                }
+                drawPath(heart, Brush.verticalGradient(listOf(Color(0xFFFF79C4).copy(alpha = .88f), Color(0xFF8A3BDA).copy(alpha = .55f))))
+                drawPath(heart, Color(0xFFFFD6F0), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+                drawCircle(Color(0x66FF9CCB), base * .31f * pulse, center)
+                // Two quiet silhouettes beneath the shared heart.
+                val ground = size.height * .91f
+                val leftHead = Offset(size.width * .43f, ground - base * .20f)
+                val rightHead = Offset(size.width * .57f, ground - base * .22f)
+                drawCircle(Color(0xFF090713), base * .075f, leftHead)
+                drawCircle(Color(0xFF090713), base * .070f, rightHead)
+                val leftBody = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(leftHead.x - base * .12f, ground)
+                    quadraticTo(leftHead.x - base * .13f, leftHead.y + base * .04f, leftHead.x, leftHead.y + base * .07f)
+                    quadraticTo(leftHead.x + base * .13f, leftHead.y + base * .04f, leftHead.x + base * .15f, ground)
+                    close()
+                }
+                val rightBody = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(rightHead.x - base * .14f, ground)
+                    quadraticTo(rightHead.x - base * .13f, rightHead.y + base * .04f, rightHead.x, rightHead.y + base * .07f)
+                    quadraticTo(rightHead.x + base * .13f, rightHead.y + base * .04f, rightHead.x + base * .14f, ground)
+                    close()
+                }
+                drawPath(leftBody, Color(0xFF090713))
+                drawPath(rightBody, Color(0xFF090713))
+                drawLine(Rose.copy(alpha = .8f), Offset(size.width * .22f, ground), Offset(size.width * .78f, ground), 1.4.dp.toPx())
+            }
+            Text("♡", color = Color(0xFFFFC5E7), fontSize = 39.sp, fontWeight = FontWeight.Light)
+        }
+        Text(world?.worldName ?: "عالم يتكوّن منكما", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+        Text("حيث تلتقي حكايتكما بالنجوم", color = Rose.copy(alpha = .9f), fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xCC28172F)),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("مدة علاقتكما", color = Gold, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(
+                    if (elapsed == null) "ابدآ حكايتكما" else "$elapsed يوماً",
+                    color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold
+                )
+                Text(
+                    if (world?.relationshipStartDate.isNullOrBlank()) "حددا تاريخ البداية من الإعدادات" else "وكل يوم يضيف نجمة إلى عالمكما",
+                    color = Rose.copy(alpha = .9f), fontSize = 11.sp
+                )
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Text("تتطلب المزامنة بين الأجهزة إعداد الخدمة السحابية واعتماد الجهاز الآخر؛ وتظل بيانات هذا الجهاز محفوظة محلياً بأمان إلى حين ذلك.", color = Color.LightGray, fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        if (world == null) {
+            Button(onClick = onCreate, enabled = canCreate, modifier = Modifier.fillMaxWidth()) {
+                Text(if (canCreate) "ابدآ إنشاء عالمكما" else "حُميت البيانات من الاستبدال")
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onOpenMoments, modifier = Modifier.weight(1f)) { Text("لحظاتنا  ✦") }
+                OutlinedButton(onClick = onOpenAnimations, modifier = Modifier.weight(1f)) { Text("مشاهدنا  ♡") }
+            }
+            Text(
+                "عالمكما محفوظ محلياً؛ وتصل التغييرات إلى الجهاز الآخر بعد الاقتران وإعداد الخدمة.",
+                color = Color.White.copy(alpha = .62f), fontSize = 11.sp,
+                modifier = Modifier.padding(top = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -1859,6 +1965,14 @@ private fun MessagesSection(
 
 @Composable
 private fun MomentsHub(
+    messages: List<WorldMessage>,
+    messageText: String,
+    onMessageText: (String) -> Unit,
+    onSendMessage: () -> Unit,
+    relationshipStartDate: String,
+    memberNamesForGallery: List<String>,
+    ownerMasterUnlocked: Boolean,
+    grantedScenes: Set<Int>,
     flowers: Int, onPlant: () -> Unit, answer: String,
     onAnswer: (String) -> Unit,
     dailyAnswers: List<DailyAnswerEntry>,
@@ -1883,7 +1997,7 @@ private fun MomentsHub(
             Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            listOf("الحديقة", "سؤال اليوم", "مفاجأة اليوم", "الرحلة", "كبسولة المستقبل", "لوحتنا", "مساحة التفاهم").forEach { item ->
+            listOf("الحديقة", "رسائلنا", "سؤال اليوم", "مفاجأة اليوم", "الرحلة", "كبسولة المستقبل", "لوحتنا", "مساحة التفاهم", "الأنيميشن").forEach { item ->
                 FilterChip(
                     selected = selected == item,
                     onClick = { selected = item },
@@ -1894,6 +2008,13 @@ private fun MomentsHub(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (selected) {
                 "الحديقة" -> GardenSection(flowers, onPlant)
+                "رسائلنا" -> MessagesSection(messages, messageText, onMessageText, enabled = true, onSend = onSendMessage)
+                "الأنيميشن" -> AnimationGallerySection(
+                    relationshipStartDate = relationshipStartDate,
+                    names = memberNamesForGallery,
+                    ownerMasterUnlocked = ownerMasterUnlocked,
+                    grantedScenes = grantedScenes
+                )
                 "سؤال اليوم" -> DailyQuestionSection(
                     answer, onAnswer, dailyAnswers, currentAuthorCode, memberNames
                 )
