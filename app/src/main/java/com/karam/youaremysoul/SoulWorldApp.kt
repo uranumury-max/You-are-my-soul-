@@ -189,7 +189,7 @@ fun SoulWorldApp() {
         }
     }
     var tab by remember { mutableStateOf("العالم") }
-    var momentsSelected by remember { mutableStateOf("الحديقة") }
+    var momentsSelected by remember { mutableStateOf("القائمة") }
     val tabs = listOf("العالم", "الربط", "الذكريات", "لحظاتنا", "الإعدادات")
     LaunchedEffect(tab) { if (tab != "الذكريات") mediaPreview = null }
     val symbols = listOf("♡", "⌁", "✿", "✦", "⚙")
@@ -1035,7 +1035,7 @@ fun SoulWorldApp() {
                                     persist(WorldSnapshot("عالمنا الخاص", code, listOf(WorldMember(code, "صاحب العالم", true)), 0, emptyList(), cloudWorldId = java.util.UUID.randomUUID().toString()))
                                     tab = "الربط"
                                 },
-                                onOpenMoments = { momentsSelected = "الحديقة"; tab = "لحظاتنا" },
+                                onOpenMoments = { momentsSelected = "القائمة"; tab = "لحظاتنا" },
                                 onOpenAnimations = { momentsSelected = "الأنيميشن"; tab = "لحظاتنا" }
                             )
                         }
@@ -1072,7 +1072,10 @@ fun SoulWorldApp() {
                 tabs.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = tab == item,
-                        onClick = { tab = item },
+                        onClick = {
+                            if (item == "لحظاتنا") momentsSelected = "القائمة"
+                            tab = item
+                        },
                         icon = {
                             Text(
                                 symbols[index],
@@ -2013,20 +2016,23 @@ private fun MomentsHub(
     relationshipStartDate: String
 ) {
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            listOf("الحديقة", "رسائلنا", "سؤال اليوم", "مفاجأة اليوم", "الرحلة", "كبسولة المستقبل", "لوحتنا", "مساحة التفاهم", "الأنيميشن").forEach { item ->
-                FilterChip(
-                    selected = selected == item,
-                    onClick = { onSelected(item) },
-                    label = { Text(item, fontSize = 11.sp) }
-                )
+        if (selected != "القائمة") {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf("الحديقة", "رسائلنا", "سؤال اليوم", "مفاجأة اليوم", "الرحلة", "كبسولة المستقبل", "لوحتنا", "مساحة التفاهم", "الأنيميشن").forEach { item ->
+                    FilterChip(
+                        selected = selected == item,
+                        onClick = { onSelected(item) },
+                        label = { Text(item, fontSize = 11.sp) }
+                    )
+                }
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (selected) {
+                "القائمة" -> MomentsMenuSection(onSelect = onSelected)
                 "الحديقة" -> GardenSection(flowers, onPlant)
                 "رسائلنا" -> MessagesSection(messages, localMessageSenderName, messageText, onMessageText, enabled = true, onSend = onSendMessage)
                 "الأنيميشن" -> AnimationGallerySection(
@@ -2106,6 +2112,61 @@ private fun ReconciliationSection() {
             fontSize = 11.sp,
             lineHeight = 18.sp
         )
+    }
+}
+
+@Composable
+private fun MomentsMenuSection(onSelect: (String) -> Unit) {
+    val features = listOf(
+        Triple("حديقتنا", "الحديقة", "ازرعا زهرة جديدة في عالمكما"),
+        Triple("سؤال اليوم", "سؤال اليوم", "سؤال واحد، وإجابتان تكشفان معاً"),
+        Triple("مفاجأة اليوم", "مفاجأة اليوم", "لفتة صغيرة تتجدد كل يوم"),
+        Triple("رحلتنا", "الرحلة", "مراحل الحكاية وذكرياتها"),
+        Triple("كبسولة المستقبل", "كبسولة المستقبل", "رسالة تنتظر موعدها"),
+        Triple("لوحتنا المشتركة", "لوحتنا", "ارسموا معاً واحفظوا نسخ اللوحة"),
+        Triple("مساحة التفاهم", "مساحة التفاهم", "خطوات هادئة للحوار والمصالحة"),
+        Triple("رسائلنا", "رسائلنا", "كلمات خاصة بينكما"),
+        Triple("مشاهدنا المتحركة", "الأنيميشن", "اكتشفوا عوالم المشاهد الـ21")
+    )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("لحظاتنا", color = Gold, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("اختارا تجربة صغيرة، واتركاها تكبر في عالمكما.", color = Rose, fontSize = 12.sp)
+        features.forEachIndexed { index, feature ->
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(feature.second) },
+                colors = CardDefaults.cardColors(containerColor = Color(0xCC28172F)),
+                shape = RoundedCornerShape(19.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        Modifier.size(43.dp).background(
+                            Brush.radialGradient(listOf(Rose.copy(alpha = .30f), Color(0x332D1642))),
+                            RoundedCornerShape(14.dp)
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            listOf("✿", "?", "🎁", "✦", "⌛", "🎨", "♡", "✉", "✧")[index],
+                            color = if (index % 2 == 0) Rose else Gold,
+                            fontSize = 22.sp
+                        )
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(feature.first, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(feature.third, color = Color.White.copy(alpha = .62f), fontSize = 10.sp)
+                    }
+                    Text("‹", color = Rose, fontSize = 22.sp)
+                }
+            }
+        }
+        Text("كل تجربة تحفظ أثرها محلياً وتُزامَن مع الجهاز الآخر عند اتصال العالم.", color = Color.LightGray, fontSize = 10.sp)
     }
 }
 
