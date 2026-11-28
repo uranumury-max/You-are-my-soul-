@@ -3,9 +3,10 @@ package com.karam.youaremysoul
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 class AnimationUnlockProgressTest {
-    @Test fun firstRelationshipDayUnlocksOnlyFirstScene() {
+    @Test fun firstJourneyDayUnlocksOnlyFirstScene() {
         val day = LocalDate.parse("2026-11-27")
         assertEquals(1, calculateUnlockedAnimationCount(day, day))
     }
@@ -24,6 +25,18 @@ class AnimationUnlockProgressTest {
     @Test fun sameDayNeverUnlocksMoreThanOneScene() {
         val date = LocalDate.parse("2026-11-27")
         assertEquals(1, calculateUnlockedAnimationCount(date, date))
+    }
+
+    @Test
+    fun journeyProgressIsIndependentFromTheRelationshipCounter() {
+        val world = WorldSnapshot(
+            relationshipStartDate = "2026-07-14",
+            journeyStartDate = "2026-11-16"
+        )
+        val today = LocalDate.parse("2026-11-27")
+
+        assertEquals(136L, ChronoUnit.DAYS.between(LocalDate.parse(world.relationshipStartDate), today))
+        assertEquals(12, calculateUnlockedAnimationCount(LocalDate.parse(world.journeyStartDate), today))
     }
 
     @Test fun unlockCountNeverExceedsTwentyOne() {
