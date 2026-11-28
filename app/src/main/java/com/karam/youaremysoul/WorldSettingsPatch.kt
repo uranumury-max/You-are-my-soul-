@@ -9,7 +9,7 @@ import org.json.JSONObject
 internal data class WorldSettingsPatch(
     val worldName: String?,
     val relationshipStartDate: String?,
-    val journeyStartDate: String?
+    val journeyStartDate: String? = null
 ) {
     fun applyTo(snapshot: WorldSnapshot): WorldSnapshot = snapshot.copy(
         worldName = worldName ?: snapshot.worldName,
