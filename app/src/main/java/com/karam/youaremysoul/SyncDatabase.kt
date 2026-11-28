@@ -117,6 +117,9 @@ interface SyncDao {
         limit: Int
     ): List<SyncOutboxEntity>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM sync_outbox WHERE worldId = :worldId)")
+    suspend fun hasPendingOutbox(worldId: String): Boolean
+
     @Query("SELECT * FROM sync_outbox WHERE eventId = :eventId LIMIT 1")
     suspend fun findPending(eventId: String): SyncOutboxEntity?
 
@@ -356,6 +359,9 @@ class RoomSyncStore(context: Context) {
             )
         }
     }
+
+    suspend fun hasPendingEvents(worldId: java.util.UUID): Boolean =
+        dao.hasPendingOutbox(worldId.toString())
 
     suspend fun dueEvents(
         worldId: java.util.UUID,
