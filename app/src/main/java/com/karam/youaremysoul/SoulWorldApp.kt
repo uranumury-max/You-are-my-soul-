@@ -1883,32 +1883,49 @@ private fun MemoriesSection(
         ) {
             if (media.isNotEmpty()) {
                 item { Text("الصور المحفوظة", color = Gold, fontWeight = FontWeight.Bold) }
-                items(media, key = { "media-" + it.id }) { item ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().clickable { onOpenMedia(item) },
-                        colors = CardDefaults.cardColors(containerColor = CardTone),
-                        shape = RoundedCornerShape(15.dp)
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(11.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("▧", color = Gold, fontSize = 23.sp)
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(item.displayName, color = Color.White, fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    "\${item.sizeBytes / 1024} كيلوبايت",
-                                    color = Color.LightGray,
-                                    fontSize = 10.sp
-                                )
+                items(media.chunked(2), key = { row -> row.joinToString("|") { it.id } }) { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { item ->
+                            Card(
+                                modifier = Modifier.weight(1f).height(154.dp).clickable { onOpenMedia(item) },
+                                colors = CardDefaults.cardColors(containerColor = CardTone),
+                                shape = RoundedCornerShape(19.dp)
+                            ) {
+                                Box(
+                                    Modifier.fillMaxSize().background(
+                                        Brush.verticalGradient(listOf(Color(0xFF59316F), Color(0xFF24152F))),
+                                        RoundedCornerShape(19.dp)
+                                    )
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxSize().padding(10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Text("✧  ▧  ✧", color = Rose.copy(alpha = .8f), fontSize = 19.sp)
+                                        Text("♡", color = Gold, fontSize = 31.sp)
+                                        Text(
+                                            item.displayName,
+                                            color = Color.White,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 2,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        )
+                                        Spacer(Modifier.weight(1f))
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text("${item.sizeBytes / 1024} KB", color = Color.White.copy(alpha = .55f), fontSize = 8.sp, modifier = Modifier.weight(1f))
+                                            TextButton(
+                                                onClick = { mediaToDelete = item },
+                                                enabled = mediaEnabled,
+                                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                                            ) { Text("حذف", color = Rose, fontSize = 10.sp) }
+                                        }
+                                    }
+                                }
                             }
-                            Text("عرض", color = Rose, fontSize = 12.sp)
-                            TextButton(
-                                onClick = { mediaToDelete = item },
-                                enabled = mediaEnabled
-                            ) { Text("حذف", color = Rose, fontSize = 11.sp) }
                         }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             } else {
