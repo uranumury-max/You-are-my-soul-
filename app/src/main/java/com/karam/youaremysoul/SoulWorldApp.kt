@@ -2381,7 +2381,7 @@ private fun DailySurpriseSection() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text("✧", color = Gold.copy(alpha = glow), fontSize = 46.sp)
+                Text("🎁", color = Gold.copy(alpha = glow), fontSize = 46.sp)
                 Text(surprise.first, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(surprise.second, color = Color.White, fontSize = 15.sp)
                 Text("مفاجأة صغيرة، وذكرى تبقى.", color = Rose, fontSize = 11.sp)
@@ -2860,7 +2860,9 @@ private fun CapsuleSection(
 private fun JourneySection(stage: Int, journeyStartDate: String) {
     val milestones = WorldLimits.journeyMilestones
     val titles = listOf("الشرارة الأولى", "مدارنا", "نجمة مشتركة", "مجرة الذكريات", "عالم لا ينتهي")
-    val elapsedDays = daysSinceRelationshipStart(journeyStartDate)
+    val journeyDay = runCatching { java.time.LocalDate.parse(journeyStartDate) }.getOrNull()?.let {
+        calculateUnlockedAnimationCount(it, java.time.LocalDate.now(java.time.ZoneOffset.UTC))
+    }
     val pulse = rememberInfiniteTransition(label = "relationship_counter_pulse")
     val glow by pulse.animateFloat(
         initialValue = 0.72f,
@@ -2888,26 +2890,25 @@ private fun JourneySection(stage: Int, journeyStartDate: String) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("عداد رحلتكما", color = Rose, fontSize = 13.sp)
-                if (elapsedDays == null) {
-                    Text("ابدؤوا بتحديد تاريخ البداية", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    Text("يمكن ضبطه من صفحة الإعدادات.", color = Color.LightGray, fontSize = 11.sp)
+                Text("اليوم في رحلتكما", color = Rose, fontSize = 13.sp)
+                if (journeyDay == null) {
+                    Text("تبدأ الرحلة عند إنشاء العالم", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text("تُفتح المشاهد والمراحل تلقائياً مع مرور الأيام.", color = Color.LightGray, fontSize = 11.sp)
                 } else {
                     Text(
-                        elapsedDays.toString(),
+                        journeyDay.toString(),
                         color = Gold.copy(alpha = glow),
                         fontSize = 48.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        if (elapsedDays == 1L) "يوم واحد معاً"
-                        else if (elapsedDays == 2L) "يومان معاً"
-                        else "يوماً معاً في عالمكما",
+                        if (journeyDay == 1) "اليوم الأول"
+                        else "اليوم $journeyDay من حكايتكما",
                         color = Color.White,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text("منذ $journeyStartDate", color = Color.LightGray, fontSize = 11.sp)
+                    Text("بداية الرحلة: $journeyStartDate", color = Color.LightGray, fontSize = 11.sp)
                 }
             }
         }
