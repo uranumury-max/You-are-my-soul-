@@ -1974,7 +1974,6 @@ private fun MomentsHub(
     messageText: String,
     onMessageText: (String) -> Unit,
     onSendMessage: () -> Unit,
-    relationshipStartDate: String,
     memberNamesForGallery: List<String>,
     ownerMasterUnlocked: Boolean,
     grantedScenes: Set<Int>,
