@@ -24,6 +24,12 @@ def main() -> int:
     if scene_metadata != 21 or scene_branches != set(range(1, 22)):
         fail(f"gallery must contain 21 scene definitions and 21 render branches; found {scene_metadata}, {sorted(scene_branches)}")
 
+    gallery_progress = (ROOT / "app/src/main/java/com/karam/youaremysoul/AnimationUnlockProgress.kt").read_text(encoding="utf-8")
+    if "calculateAccessibleAnimationCount" not in gallery_progress or "ownerMasterUnlocked" not in gallery_progress or "grantedScenes" not in gallery_progress:
+        fail("gallery availability count must include owner unlocks and explicit scene grants")
+    if "calculateAccessibleAnimationCount(earned, ownerMasterUnlocked, grantedScenes)" not in gallery:
+        fail("gallery must display the combined count of accessible scenes")
+
     importer = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldMediaImporter.kt").read_text(encoding="utf-8")
     validator = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldEventValidation.kt").read_text(encoding="utf-8")
     expected_mimes = {"image/jpeg", "image/png", "image/webp"}
@@ -65,7 +71,7 @@ def main() -> int:
     if "attemptCount <= :maxAttempts" not in sync_database:
         fail("capped outbox events must remain eligible for delayed retry rather than deadlocking sync")
 
-    print("OK product invariants: 13 migrations, 21 scenes, image MIME parity, two-member world, hashed owner code, pending-safe sync replay")
+    print("OK product invariants: 13 migrations, 21 scenes, image MIME parity, two-member world, hashed owner code, owner/grant gallery availability, pending-safe sync replay")
     return 0
 
 
