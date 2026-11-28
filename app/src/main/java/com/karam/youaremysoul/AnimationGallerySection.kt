@@ -175,16 +175,22 @@ private fun SoulSceneViewer(scene: SoulScene, number: Int, onBack: () -> Unit) {
                     drawCircle(Color(0x55FF9CCB), base * 0.38f * pulse, center)
                 }
                 20 -> {
-                    // Twin comets cross a quiet orbital path, then separate again.
-                    repeat(2) { i ->
-                        val phase = pulse * 2.4f + i * Math.PI.toFloat()
-                        val x = center.x + kotlin.math.cos(phase).toFloat() * base * 0.30f
-                        val y = center.y + kotlin.math.sin(phase).toFloat() * base * 0.20f
-                        drawLine(Color(0x66FFD68A), Offset(x - base * 0.13f, y - base * 0.08f), Offset(x, y), strokeWidth = 2.4.dp.toPx())
-                        drawCircle(if (i == 0) Color(0xFFFFD68A) else Color(0xFFE8D9FF), base * 0.065f * pulse, Offset(x, y))
-                        drawCircle(Color(0x55FF9CCB), base * 0.12f, Offset(x, y), style = Stroke(width = 1.4.dp.toPx()))
+                    // Hearts fall like gentle rain, each on its own drifting path.
+                    repeat(10) { i ->
+                        val progress = (rainProgress + i * 0.103f) % 1f
+                        val x = size.width * ((i * 37 % 97) / 100f) + kotlin.math.sin(pulse + i).toFloat() * base * 0.025f
+                        val y = -base * 0.12f + progress * size.height * 1.12f
+                        val heartSize = base * (0.035f + (i % 3) * 0.012f)
+                        val heart = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(x, y + heartSize * 0.48f)
+                            cubicTo(x - heartSize * 1.1f, y - heartSize * 0.12f, x - heartSize * 0.85f, y - heartSize * 0.95f, x, y - heartSize * 0.42f)
+                            cubicTo(x + heartSize * 0.85f, y - heartSize * 0.95f, x + heartSize * 1.1f, y - heartSize * 0.12f, x, y + heartSize * 0.48f)
+                            close()
+                        }
+                        drawPath(heart, if (i % 2 == 0) Color(0xFFFF9CCB) else Color(0xFFFFD68A))
+                        drawCircle(Color(0x55FFFFFF), heartSize * 1.45f, Offset(x, y))
                     }
-                    drawCircle(Color(0x66FF9CCB), base * 0.36f, center, style = Stroke(width = 1.2.dp.toPx()))
+                    drawCircle(Color(0x44FF9CCB), base * 0.32f * pulse, center)
                 }
                 21 -> {
                     // Three luminous rings breathe in sequence around a central star.
@@ -278,9 +284,19 @@ private fun SoulSceneViewer(scene: SoulScene, number: Int, onBack: () -> Unit) {
                     drawCircle(Color.White, base * 0.035f, center)
                 }
                 7 -> {
-                    drawLine(Color(0xFFFF9CCB), Offset(center.x - base * 0.3f, center.y), Offset(center.x + base * 0.3f, center.y), strokeWidth = 3.dp.toPx())
-                    drawLine(Color(0xFFFFD68A), Offset(center.x, center.y - base * 0.3f), Offset(center.x, center.y + base * 0.3f), strokeWidth = 3.dp.toPx())
-                    repeat(4) { i -> drawCircle(Color(0xFFFFD68A), base * 0.045f, Offset(center.x + (i - 1.5f) * base * 0.15f, center.y + kotlin.math.sin(i + pulse) * base * 0.08f)) }
+                    // Butterfly wings open and close softly as they drift across the scene.
+                    repeat(4) { i ->
+                        val phase = pulse * 1.7f + i * 1.35f
+                        val x = center.x + kotlin.math.sin(phase).toFloat() * base * (0.18f + i * 0.035f)
+                        val y = center.y + (i - 1.5f) * base * 0.105f + kotlin.math.cos(phase).toFloat() * base * 0.055f
+                        val wing = base * (0.065f + (i % 2) * 0.012f) * pulse
+                        drawOval(Color(0xFFFF9CCB), Offset(x - wing, y - wing * 0.72f), androidx.compose.ui.geometry.Size(wing, wing * 1.25f))
+                        drawOval(Color(0xFFFFD68A), Offset(x, y - wing * 0.72f), androidx.compose.ui.geometry.Size(wing, wing * 1.25f))
+                        drawOval(Color(0xFFC7A6FF), Offset(x - wing * 0.72f, y + wing * 0.12f), androidx.compose.ui.geometry.Size(wing * 0.72f, wing * 0.8f))
+                        drawOval(Color(0xFFE8D9FF), Offset(x + wing * 0.28f, y + wing * 0.12f), androidx.compose.ui.geometry.Size(wing * 0.72f, wing * 0.8f))
+                        drawLine(Color(0xFFFFF0C8), Offset(x, y - wing * 0.45f), Offset(x, y + wing * 0.65f), strokeWidth = 1.8.dp.toPx())
+                    }
+                    drawCircle(Color(0x44FF9CCB), base * 0.32f, center, style = Stroke(width = 1.2.dp.toPx()))
                 }
                 8 -> {
                     val envelopeY = center.y - base * 0.15f + drift * base * 0.20f
@@ -343,16 +359,40 @@ private fun SoulSceneViewer(scene: SoulScene, number: Int, onBack: () -> Unit) {
                     drawCircle(Color(0xFFFFF0C8), base * 0.025f, center)
                 }
                 11 -> {
-                    repeat(6) { i -> drawLine(Color(0xFF7FD9C4), Offset(center.x, center.y + base * 0.24f), Offset(center.x + (i - 2.5f) * base * 0.12f, center.y - base * (0.12f + (i % 3) * 0.11f) * pulse), strokeWidth = 3.dp.toPx()) }
-                    drawCircle(Color(0xFFFFD68A), base * 0.06f, center)
+                    // A quiet sea: five luminous waves travel in parallel.
+                    repeat(5) { wave ->
+                        val path = androidx.compose.ui.graphics.Path()
+                        val yBase = center.y - base * 0.20f + wave * base * 0.10f
+                        path.moveTo(0f, yBase)
+                        for (step in 0..24) {
+                            val x = size.width * step / 24f
+                            val y = yBase + kotlin.math.sin(step * 0.48f + wave * 0.75f + pulse * 1.2f).toFloat() * base * 0.045f
+                            path.lineTo(x, y)
+                        }
+                        drawPath(path, if (wave % 2 == 0) Color(0xAA8FE7FF) else Color(0x99C7A6FF), style = Stroke(width = (1.4f + wave % 2).dp.toPx()))
+                    }
+                    repeat(8) { i ->
+                        val x = size.width * (i + 0.5f) / 8f
+                        val y = center.y + kotlin.math.sin(i * 0.8f + pulse * 1.3f).toFloat() * base * 0.13f
+                        drawCircle(Color(0xFFFFD68A), base * 0.018f, Offset(x, y))
+                    }
                 }
                 12 -> {
-                    repeat(24) { i ->
-                        val x = ((i * 41) % 97) / 100f * size.width + drift * base * (i % 2)
-                        val phase = (rainProgress + i * 0.071f) % 1f
-                        val y = phase * size.height
-                        drawLine(Color(0x887FD9FF), Offset(x, y), Offset(x - base * 0.015f, y + base * 0.08f), strokeWidth = 1.5.dp.toPx())
+                    // The story tree grows upward from one glowing trunk and branching limbs.
+                    val trunk = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(center.x, center.y + base * 0.34f)
+                        cubicTo(center.x - base * 0.035f, center.y + base * 0.12f, center.x + base * 0.025f, center.y - base * 0.10f, center.x, center.y - base * 0.30f)
                     }
+                    drawPath(trunk, Color(0xFFFFD68A), style = Stroke(width = 4.dp.toPx()))
+                    repeat(7) { i ->
+                        val side = if (i % 2 == 0) -1f else 1f
+                        val y = center.y + base * (0.18f - (i / 2) * 0.15f)
+                        val end = Offset(center.x + side * base * (0.12f + (i % 3) * 0.035f), y - base * 0.10f)
+                        drawLine(Color(0xFF8FE7C4), Offset(center.x, y + base * 0.06f), end, strokeWidth = 2.2.dp.toPx())
+                        drawCircle(if (i % 2 == 0) Color(0xFFFF9CCB) else Color(0xFFC7A6FF), base * 0.055f * pulse, end)
+                        drawCircle(Color(0xFFFFD68A), base * 0.018f, end)
+                    }
+                    drawCircle(Color(0x66FF9CCB), base * 0.38f, center, style = Stroke(width = 1.2.dp.toPx()))
                 }
                 19 -> {
                     drawRect(Brush.verticalGradient(listOf(Color(0xFFFFB36B), Color(0xFFFFE6A8), Color(0xFF5D477E))), Offset.Zero, androidx.compose.ui.geometry.Size(size.width, size.height))
