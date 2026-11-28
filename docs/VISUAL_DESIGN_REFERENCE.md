@@ -8,6 +8,7 @@ The user's supplied eight-screen collage is the visual direction for the finishe
 - Arabic fusha throughout the interface, right-to-left layout, readable contrast, and comfortable touch targets on compact phones.
 - A five-destination bottom navigation: العالم، الربط، الذكريات، لحظاتنا، الإعدادات. Secondary experiences live inside لحظاتنا or are launched from the home screen.
 - Motion should feel calm and intentional: orbital paths, breathing light, drifting stars, flower sway, and short page transitions. Avoid constant high-intensity motion or heavy effects that harm battery and accessibility.
+- Keep the relationship-duration counter (set by the couple) separate from the shared journey clock. The reference shows 136 relationship days while the journey/scene progression is at day 12; scene unlocks and the 7/10/12/15/20-day milestones must follow the owner's shared journey start date, not the anniversary counter.
 
 ## Reference screens to preserve
 1. Home: a large luminous orbital heart above two quiet silhouettes, the relationship-day counter in a prominent rounded panel, and direct access to shared moments and the 21-scene gallery.
