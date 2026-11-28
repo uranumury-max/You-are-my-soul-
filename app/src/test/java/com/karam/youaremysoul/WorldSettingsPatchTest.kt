@@ -12,12 +12,14 @@ class WorldSettingsPatchTest {
             relationshipStartDate = "2026-01-01"
         )
         val rename = WorldSettingsPatch(worldName = "مجرّتنا", relationshipStartDate = null)
-        val changeDate = WorldSettingsPatch(worldName = null, relationshipStartDate = "2026-02-14")
+        val changeDate = WorldSettingsPatch(worldName = null, relationshipStartDate = "2026-02-14", journeyStartDate = null)
+        val beginJourney = WorldSettingsPatch(worldName = null, relationshipStartDate = null, journeyStartDate = "2026-02-15")
 
-        val afterBoth = changeDate.applyTo(rename.applyTo(original))
+        val afterBoth = beginJourney.applyTo(changeDate.applyTo(rename.applyTo(original)))
 
         assertEquals("مجرّتنا", afterBoth.worldName)
         assertEquals("2026-02-14", afterBoth.relationshipStartDate)
+        assertEquals("2026-02-15", afterBoth.journeyStartDate)
     }
 
     @Test
@@ -39,5 +41,6 @@ class WorldSettingsPatchTest {
     fun validationRejectsInvalidSettingsBeforePatchIsApplied() {
         assertFalse(WorldEventValidation.settings("ن".repeat(41), null))
         assertFalse(WorldEventValidation.settings(null, "bad-date"))
+        assertFalse(WorldEventValidation.settings(null, null, "bad-journey-date"))
     }
 }
