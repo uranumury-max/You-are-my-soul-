@@ -19,6 +19,7 @@ The implemented source flow is: copy local app code -> enter peer code -> send a
 - Preserve local data and migrations as the app evolves.
 - Developer credit at the end of each section/tab.
 - The user-selected relationship date drives only the relationship counter. A separate owner-initialized `journeyStartDate` is encrypted in the shared snapshot and settings events; it drives the 21 daily scenes and the 7/10/12/15/20-day journey milestones, so the two clocks cannot silently drift together.
+- The master code is an owner capability: configuration, verification, and scene-grant RPCs must all independently require the active world's owner account. A partner can receive an individual scene grant but cannot use the owner's code to unlock the entire gallery or grant additional scenes.
 
 
 ## Local data protection
