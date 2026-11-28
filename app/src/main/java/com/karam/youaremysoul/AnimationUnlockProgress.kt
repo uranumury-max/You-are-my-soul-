@@ -8,6 +8,17 @@ internal fun calculateUnlockedAnimationCount(startDate: LocalDate, currentDate: 
     (ChronoUnit.DAYS.between(startDate, currentDate) + 1L).coerceIn(1L, 21L).toInt()
 
 
+/** Counts distinct scenes available through calendar progress, owner access, or explicit grants. */
+internal fun calculateAccessibleAnimationCount(
+    earnedCount: Int,
+    ownerMasterUnlocked: Boolean,
+    grantedScenes: Set<Int>
+): Int {
+    if (ownerMasterUnlocked) return 21
+    val earned = (1..earnedCount.coerceIn(1, 21)).toSet()
+    return (earned + grantedScenes.filter { it in 1..21 }).size
+}
+
 /** Returns -1 before the first milestone, then the index of the latest reached milestone. */
 internal fun calculateJourneyMilestoneStage(
     startDate: LocalDate,
