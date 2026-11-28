@@ -37,6 +37,10 @@ def main() -> int:
         if found != expected_mimes:
             fail(f"{label} MIME allowlist mismatch: {sorted(found)}")
 
+    limits = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldLimits.kt").read_text(encoding="utf-8")
+    if not re.search(r"const val MAX_MEMBERS = 2", limits):
+        fail("Android local member cap must match the two-person world")
+
     couple = (ROOT / "supabase/migrations/202611280012_two_member_couple_world.sql").read_text(encoding="utf-8")
     for required in ("v_active_count >= 2", "for update", "world_members_enforce_two_active", "two active participants"):
         if required not in couple.lower():
