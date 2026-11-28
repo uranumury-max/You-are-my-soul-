@@ -2295,6 +2295,21 @@ private fun GardenSection(flowers: Int, onPlant: () -> Unit) {
                         drawCircle(Color(0xFF76B98A), radius = 5f, center = Offset(x - 5f, baseY - height * .45f))
                         drawCircle(Color(0xFF76B98A), radius = 5f, center = Offset(x + 5f, baseY - height * .65f))
                     }
+                    // A larger rose anchors the garden illustration like the visual reference.
+                    val bloom = Offset(size.width * .50f + breeze, ground - 68f)
+                    drawLine(Color(0xFF76B98A), Offset(bloom.x, ground), Offset(bloom.x, bloom.y + 13f), 4f)
+                    drawCircle(Color(0x5576B98A), 12f, Offset(bloom.x - 12f, ground - 28f))
+                    drawCircle(Color(0x5576B98A), 12f, Offset(bloom.x + 12f, ground - 42f))
+                    repeat(8) { petal ->
+                        val angle = petal * (Math.PI.toFloat() / 4f)
+                        val petalCenter = Offset(
+                            bloom.x + kotlin.math.cos(angle) * 17f,
+                            bloom.y + kotlin.math.sin(angle) * 17f
+                        )
+                        drawCircle(Color(0xFFFF79C4).copy(alpha = .92f), 12f, petalCenter)
+                        drawCircle(Color(0xFFC44C99).copy(alpha = .72f), 7f, petalCenter)
+                    }
+                    drawCircle(Color(0xFFFFD68A), 7f, bloom)
                     if (flowers == 0) {
                         drawCircle(Gold.copy(alpha = .55f), radius = 4f, center = Offset(size.width / 2f, ground - 8f))
                     }
