@@ -61,6 +61,9 @@ def main() -> int:
     sync_coordinator = (ROOT / "app/src/main/java/com/karam/youaremysoul/WorldSyncCoordinator.kt").read_text(encoding="utf-8")
     if "localStore.hasPendingEvents(worldId)" not in sync_coordinator or "result.moreRemoteEventsAvailable" not in sync_coordinator:
         fail("remote replay must wait for pending local events and remaining remote pages")
+    sync_database = (ROOT / "app/src/main/java/com/karam/youaremysoul/SyncDatabase.kt").read_text(encoding="utf-8")
+    if "attemptCount <= :maxAttempts" not in sync_database:
+        fail("capped outbox events must remain eligible for delayed retry rather than deadlocking sync")
 
     print("OK product invariants: 13 migrations, 21 scenes, image MIME parity, two-member world, hashed owner code, pending-safe sync replay")
     return 0
