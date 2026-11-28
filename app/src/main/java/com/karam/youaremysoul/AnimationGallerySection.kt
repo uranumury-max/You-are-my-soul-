@@ -74,13 +74,13 @@ internal fun AnimationGallerySection(
     }
     val dayNumber = calculateUnlockedAnimationCount(journeyStart, today)
     val earned = dayNumber
-    val availableCount = calculateAccessibleAnimationCount(earned, ownerMasterUnlocked, grantedScenes)
     var unlocked by remember(journeyStartDate) {
         mutableIntStateOf(
             if (journeyStartDate.isNotBlank()) earned
             else maxOf(1, prefs.getInt("unlocked_count", 1), earned)
         )
     }
+    val availableCount = calculateAccessibleAnimationCount(unlocked, ownerMasterUnlocked, grantedScenes)
     LaunchedEffect(earned, journeyStartDate) {
         val nextCount = if (journeyStartDate.isNotBlank()) earned else maxOf(unlocked, earned)
         if (nextCount != unlocked) unlocked = nextCount
