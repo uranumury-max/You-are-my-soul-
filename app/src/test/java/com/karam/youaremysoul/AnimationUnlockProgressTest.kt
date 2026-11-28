@@ -41,6 +41,10 @@ class AnimationUnlockProgressTest {
         assertEquals(5, calculateAccessibleAnimationCount(3, false, setOf(3, 4, 5)))
     }
 
+    @Test fun persistedProgressAndAdditionalGrantBothAppearInAvailableCount() {
+        assertEquals(9, calculateAccessibleAnimationCount(8, false, setOf(8, 21)))
+    }
+
     @Test fun invalidSceneGrantsDoNotInflateAvailableCount() {
         assertEquals(2, calculateAccessibleAnimationCount(2, false, setOf(0, 22, -1)))
     }
