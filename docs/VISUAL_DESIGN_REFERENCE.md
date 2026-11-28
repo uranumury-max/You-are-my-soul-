@@ -25,4 +25,5 @@ The user's supplied eight-screen collage is the visual direction for the finishe
 - Every screen remains functional, scrollable where needed, and usable with Arabic RTL.
 - The five primary destinations fit without cramped labels; secondary screens remain discoverable.
 - The 21 scenes retain their separate animated identities and progressive unlock rules.
+- Scene motion matches each title (butterflies, luminous sea waves, story tree, heart rain, and other distinct motifs); date-driven counters, scenes, daily questions, and surprises refresh at UTC midnight without requiring an app restart. A new day's question must not prefill yesterday's answer.
 - Final visual acceptance requires installing the APK on a physical Android phone and reviewing the actual rendered screens; CI alone cannot certify visual fidelity.
