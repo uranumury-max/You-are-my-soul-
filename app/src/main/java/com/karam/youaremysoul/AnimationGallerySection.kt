@@ -74,9 +74,16 @@ internal fun AnimationGallerySection(
     }
     val dayNumber = calculateUnlockedAnimationCount(journeyStart, today)
     val earned = dayNumber
-    var unlocked by remember { mutableIntStateOf(maxOf(1, prefs.getInt("unlocked_count", 1), earned)) }
-    LaunchedEffect(earned) {
-        if (earned > unlocked) { unlocked = earned; prefs.edit().putInt("unlocked_count", unlocked).apply() }
+    var unlocked by remember(journeyStartDate) {
+        mutableIntStateOf(
+            if (journeyStartDate.isNotBlank()) earned
+            else maxOf(1, prefs.getInt("unlocked_count", 1), earned)
+        )
+    }
+    LaunchedEffect(earned, journeyStartDate) {
+        val nextCount = if (journeyStartDate.isNotBlank()) earned else maxOf(unlocked, earned)
+        if (nextCount != unlocked) unlocked = nextCount
+        prefs.edit().putInt("unlocked_count", nextCount).apply()
     }
     var selected by remember { mutableIntStateOf(-1) }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xCC080610), Color(0xAA241235), Color(0xCC100B1B)))).padding(horizontal = 14.dp, vertical = 8.dp)) {
