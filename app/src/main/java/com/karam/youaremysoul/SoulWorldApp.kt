@@ -932,6 +932,7 @@ fun SoulWorldApp() {
                                     ) current.dailyAnswer else ""
                                 }.orEmpty(),
                                 dailyAnswers = world?.dailyAnswers.orEmpty(),
+                                answerDate = world?.dailyAnswerDate.orEmpty(),
                                 currentAuthorCode = DeviceIdentity(context).code,
                                 memberNames = world?.members?.associate { it.localCode to it.displayName }.orEmpty(),
                                 onAnswer = { value ->
@@ -2399,6 +2400,7 @@ private fun DailyQuestionSection(
     answer: String,
     onAnswer: (String) -> Unit,
     dailyAnswers: List<DailyAnswerEntry>,
+    answerDate: String,
     currentAuthorCode: String,
     memberNames: Map<String, String>
 ) {
@@ -2407,7 +2409,10 @@ private fun DailyQuestionSection(
     val todayText = today.toString()
     val question = questions[DailyQuestionSelector.indexForEpochDay(today.toEpochDay(), questions.size)]
     val responses = dailyAnswers.filter { it.date == todayText }.sortedBy { it.createdAtEpochMs }
-    var draft by remember(today, answer) { mutableStateOf(answer) }
+    val answerForToday = dailyAnswers.firstOrNull {
+        it.date == todayText && it.authorCode == currentAuthorCode
+    }?.answer ?: answer.takeIf { answerDate == todayText }.orEmpty()
+    var draft by remember(today, answerForToday) { mutableStateOf(answerForToday) }
     Column(
         Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
