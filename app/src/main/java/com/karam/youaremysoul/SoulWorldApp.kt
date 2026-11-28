@@ -1590,6 +1590,46 @@ private fun WorldHome(
 }
 
 @Composable
+private fun ConnectionHero() {
+    val transition = rememberInfiniteTransition(label = "pairing_link_glow")
+    val pulse by transition.animateFloat(
+        initialValue = .72f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(tween(1900), repeatMode = RepeatMode.Reverse),
+        label = "pairing_pulse"
+    )
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(Modifier.fillMaxWidth().height(116.dp)) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val orbit = size.minDimension * .27f
+            drawCircle(Rose.copy(alpha = .12f * pulse), orbit * 1.65f, center)
+            drawCircle(Rose.copy(alpha = .45f), orbit, center, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+            drawCircle(Gold.copy(alpha = .32f), orbit * 1.35f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            val left = Offset(center.x - orbit * .72f, center.y)
+            val right = Offset(center.x + orbit * .72f, center.y)
+            drawCircle(Color(0xFFFF9CCB), orbit * .38f * pulse, left)
+            drawCircle(Color(0xFFFFD68A), orbit * .38f * pulse, right)
+            drawCircle(Color(0xFF21152D), orbit * .20f, left)
+            drawCircle(Color(0xFF21152D), orbit * .20f, right)
+            val link = androidx.compose.ui.graphics.Path().apply {
+                moveTo(center.x - orbit * .20f, center.y - orbit * .20f)
+                cubicTo(center.x - orbit * .60f, center.y - orbit * .58f, center.x - orbit * .58f, center.y + orbit * .40f, center.x - orbit * .10f, center.y + orbit * .18f)
+                lineTo(center.x + orbit * .20f, center.y - orbit * .18f)
+                cubicTo(center.x + orbit * .60f, center.y - orbit * .58f, center.x + orbit * .58f, center.y + orbit * .40f, center.x + orbit * .10f, center.y + orbit * .18f)
+            }
+            drawPath(link, Gold, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            repeat(10) { index ->
+                val angle = index * (Math.PI.toFloat() / 5f) + pulse
+                val point = Offset(center.x + kotlin.math.cos(angle) * orbit * 1.48f, center.y + kotlin.math.sin(angle) * orbit * 1.48f)
+                drawCircle(if (index % 2 == 0) Rose else Gold, 1.5.dp.toPx(), point)
+            }
+        }
+        Text("قلبان، وعالم واحد", color = Rose, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("ابدأوا الربط بهوية كل جهاز، ثم موافقة صاحب العالم.", color = Color.White.copy(alpha = .62f), fontSize = 11.sp)
+    }
+}
+
+@Composable
 private fun ConnectionSection(
     displayName: String,
     onName: (String) -> Unit,
@@ -1619,6 +1659,7 @@ private fun ConnectionSection(
     var memberToRevoke by remember { mutableStateOf<ActiveWorldMember?>(null) }
     var confirmKeyRotation by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ConnectionHero()
         Text("هوية هذا الجهاز", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Card(colors = CardDefaults.cardColors(containerColor = CardTone)) {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
