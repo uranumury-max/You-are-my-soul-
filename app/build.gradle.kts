@@ -8,12 +8,14 @@ plugins {
 val configuredSupabaseUrl = providers.gradleProperty("SUPABASE_URL")
     .orElse(providers.environmentVariable("SUPABASE_URL"))
     .getOrElse("")
+    .trim()
 val configuredSupabasePublishableKey = providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY")
     .orElse(providers.environmentVariable("SUPABASE_PUBLISHABLE_KEY"))
     .getOrElse("")
+    .trim()
 
 fun asBuildConfigString(value: String): String =
-    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t") + "\""
 android {
     namespace = "com.karam.youaremysoul"
     compileSdk = 35
